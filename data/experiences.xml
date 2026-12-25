@@ -7,20 +7,7 @@
     <description>Réalisation de projets de gestionnaire de tickets et reformulation du site web.</description>
   </experience>
   <experience type="projet">
-    <poste>Projet universitaire — Développement Full-Stack</poste>
-    <entreprise>ESIEA</entreprise>
-    <periode>2025 – 2026</periode>
-    <lieu>Ivry-sur-Seine / Massy</lieu>
-    <description>Conception et développement d'applications web et mobiles en équipe agile, avec modélisation de bases de données et intégration continue.</description>
-    <tags>
-      <tag>HTML/CSS</tag>
-      <tag>JavaScript</tag>
-      <tag>Git</tag>
-      <tag>SQL</tag>
-    </tags>
-  </experience>
-  <experience type="projet">
-    <poste>Projet de fin de Licence — Systèmes informatiques</poste>
+    <poste>Projet de fin d'études — Projet Assensu</poste>
     <entreprise>UMMTO</entreprise>
     <periode>2024 – 2025</periode>
     <lieu>Tizi-Ouzou</lieu>

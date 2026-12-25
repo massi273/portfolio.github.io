@@ -263,6 +263,23 @@ html[dir="rtl"] .exp-meta {
   align-items: flex-start;
 }
 
+html[dir="rtl"] .exp-role,
+html[dir="rtl"] .exp-company,
+html[dir="rtl"] .exp-desc,
+html[dir="rtl"] .exp-chip span,
+html[dir="rtl"] .project-title,
+html[dir="rtl"] .project-desc,
+html[dir="rtl"] .detail-title,
+html[dir="rtl"] .detail-subtitle,
+html[dir="rtl"] .detail-text,
+html[dir="rtl"] .tags-list {
+  unicode-bidi: plaintext;
+}
+
+html[dir="rtl"] .exp-chip span {
+  direction: ltr;
+}
+
 html[dir="rtl"] .message-actions {
   right: auto;
   left: 14px;
