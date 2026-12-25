@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sockets en C : simulation</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b1215;color:#e6edf0;font:14px/1.5 system-ui,Arial,sans-serif;padding:12px}
+h1{font-size:1.1rem}
+.sous{color:#8ea0a8;margin-bottom:8px}
+.barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+button,input{font:inherit;color:inherit;background:#15232a;border:1px solid #2b424d;border-radius:6px;padding:4px 10px}
+button{cursor:pointer}button:hover{border-color:#ffb870}
+label{color:#8ea0a8}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.term{background:#000;border:1px solid #2b424d;border-radius:8px;overflow:hidden;font:12.5px/1.5 ui-monospace,Consolas,monospace}
+.titre{background:#15232a;padding:4px 10px;color:#ffb870}
+.sortie{height:150px;overflow:auto;padding:8px 10px;white-space:pre-wrap;word-break:break-word}
+form{display:flex;gap:6px;padding:0 10px 8px;color:#3ddc84}
+form input{flex:1;min-width:0;border:0;background:none;padding:0;outline:none;color:#fff}
+ol{list-style:none;padding:6px;border-top:1px solid #2b424d}
+li{padding:1px 8px;border-radius:4px;color:#63757d}
+li.fait{color:#e6edf0}
+li.actif{background:#ffb870;color:#000}
+li.attente{outline:1px dashed #ffb870;color:#ffb870}
+li.erreur{background:#c0392b;color:#fff}
+#info{margin-top:10px;padding:8px 12px;border-left:3px solid #ffb870;background:#15232a;min-height:3.6em}
+</style>
+</head>
+<body>
+<h1>Communication client / serveur par sockets TCP</h1>
+<p class="sous">Simulation du programme C : tapez <code>./serveur</code> puis <code>./client</code>, ou utilisez les boutons.</p>
+<div class="barre">
+  <button data-cmd="serveur">▶ Lancer le serveur</button>
+  <button data-cmd="client">▶ Lancer le client</button>
+  <button id="stop">Ctrl+C serveur</button>
+  <button id="reset">Réinitialiser</button>
+  <label>Message <input id="mess" value="Bonjour serveur !" maxlength="200"></label>
+</div>
+<div class="duo" id="duo"></div>
+<p id="info" role="status"></p>
+<script>
+const $ = s => document.querySelector(s);
+const ETAPES = {
+  serveur: ["socket()","bind() port 8080","listen()","accept()","recv()","send()","close()"],
+  client: ["socket()","connect() 127.0.0.1:8080","send()","recv()","close()"]
+};
+const T = {};
+let serveurActif = false, client = false, recu = null, reponse = null, generation = 0;
+
+for (const nom of ["serveur","client"]){
+  const d = document.createElement("div");
+  d.className = "term";
+  d.innerHTML = `<div class="titre">Terminal ${nom}</div><div class="sortie"></div>
+    <form><span>$</span><input aria-label="Commande du terminal ${nom}" placeholder="./${nom}" autocomplete="off" spellcheck="false"></form>
+    <ol>${ETAPES[nom].map(e => `<li>${e}</li>`).join("")}</ol>`;
+  $("#duo").append(d);
+  T[nom] = {sortie:d.querySelector(".sortie"), pas:[...d.querySelectorAll("li")]};
+  d.querySelector("form").onsubmit = ev => {
+    ev.preventDefault();
+    const champ = ev.target.querySelector("input");
+    commande(nom, champ.value.trim());
+    champ.value = "";
+  };
+}
+const ecrire = (nom, texte) => {
+  const s = T[nom].sortie;
+  s.textContent += texte + "\n"; s.scrollTop = s.scrollHeight;
+};
+const pause = () => new Promise(r => setTimeout(r, 800));
+const info = t => $("#info").textContent = t;
+const effacer = nom => T[nom].pas.forEach(p => p.className = "");
+
+// Exécute une étape ; renvoie false si la simulation a été réinitialisée entre-temps
+async function etape(nom, i, texte, g){
+  if (g !== generation) return false;
+  T[nom].pas[i].className = "actif"; info(texte);
+  await pause();
+  if (g !== generation) return false;
+  T[nom].pas[i].className = "fait";
+  return true;
+}
+const attendre = async (condition, g) => {
+  while (!condition() && g === generation) await new Promise(r => setTimeout(r, 100));
+  return g === generation;
+};
+
+async function serveur(){
+  if (serveurActif){
+    ecrire("serveur", "socket non lié: Address already in use");
+    return info("Le port 8080 est déjà pris : bind() échoue.");
+  }
+  serveurActif = true; recu = reponse = null; effacer("serveur");
+  const g = generation;
+  if (!await etape("serveur",0,"socket() crée un point de communication TCP (AF_INET, SOCK_STREAM).",g)) return;
+  if (!await etape("serveur",1,"bind() attache le socket au port 8080 (INADDR_ANY).",g)) return;
+  if (!await etape("serveur",2,"listen() met le socket en écoute, avec une file d'attente de 1.",g)) return;
+  ecrire("serveur","Serveur en écoute sur le port 8080...");
+  T.serveur.pas[3].className = "attente";
+  info("accept() bloque le serveur jusqu'à l'arrivée d'un client. Lancez ./client.");
+  if (!await attendre(() => client === "connecte", g)) return;
+  if (!await etape("serveur",3,"accept() renvoie un nouveau socket dédié à ce client.",g)) return;
+  ecrire("serveur","Le client est connecté");
+  T.serveur.pas[4].className = "attente";
+  if (!await attendre(() => recu !== null, g)) return;
+  if (!await etape("serveur",4,"recv() lit le message envoyé par le client.",g)) return;
+  if (recu) ecrire("serveur","Message reçu du client: " + recu);
+  if (!await etape("serveur",5,"send() répond au client.",g)) return;
+  reponse = "Message reçu !";
+  if (!await etape("serveur",6,"close() ferme les deux sockets : le serveur se termine.",g)) return;
+  serveurActif = false;
+}
+
+async function lancerClient(){
+  if (client) return info("Le client est déjà en cours d'exécution.");
+  client = "demarre"; effacer("client");
+  const g = generation, message = $("#mess").value;
+  if (!await etape("client",0,"socket() crée le socket du client.",g)) return;
+  const pas = T.serveur.pas;
+  if (!serveurActif || !pas[2].classList.contains("fait") || pas[3].classList.contains("fait")){
+    T.client.pas[1].className = "erreur";
+    ecrire("client","Échec de la connexion: Connection refused");
+    client = false;
+    return info("Aucun serveur n'attend sur le port 8080 : connect() échoue. Lancez d'abord ./serveur.");
+  }
+  if (!await etape("client",1,"connect() établit la connexion TCP avec 127.0.0.1:8080.",g)) return;
+  client = "connecte";
+  if (!await attendre(() => T.serveur.pas[3].classList.contains("fait"), g)) return;
+  if (!await etape("client",2,"send() envoie le message au serveur.",g)) return;
+  recu = message;
+  T.client.pas[3].className = "attente";
+  if (!await attendre(() => reponse !== null, g)) return;
+  if (!await etape("client",3,"recv() lit la réponse du serveur.",g)) return;
+  ecrire("client","Réponse du serveur: " + reponse);
+  if (!await etape("client",4,"close() ferme le socket : échange terminé.",g)) return;
+  client = false;
+  info("Échange terminé. Le serveur ne traite qu'un client : relancez ./serveur pour recommencer.");
+}
+
+function commande(nom, c){
+  if (!c) return;
+  ecrire(nom, "$ " + c);
+  if (c === "clear") T[nom].sortie.textContent = "";
+  else if (c === "help") ecrire(nom, "Commandes : ./serveur, ./client, ls, clear, help");
+  else if (c === "ls") ecrire(nom, "client  client.c  serveur  serveur.c");
+  else if (c === "./serveur" || c === "./client"){
+    if (c !== "./" + nom) ecrire(nom, "Lancez ce programme dans l'autre terminal.");
+    else nom === "serveur" ? serveur() : lancerClient();
+  }
+  else ecrire(nom, c.split(" ")[0] + ": command not found");
+}
+function arreter(){
+  if (!serveurActif) return info("Le serveur n'est pas lancé.");
+  generation++; serveurActif = false; client = false;
+  ecrire("serveur","^C"); effacer("serveur"); effacer("client");
+  info("Serveur interrompu.");
+}
+function reinitialiser(){
+  generation++; serveurActif = false; client = false;
+  for (const n in T){ T[n].sortie.textContent = ""; effacer(n); }
+  info("Commencez par lancer le serveur. Vous pouvez aussi essayer le client seul pour voir l'erreur.");
+}
+document.querySelectorAll("[data-cmd]").forEach(b => b.onclick = () => commande(b.dataset.cmd, "./" + b.dataset.cmd));
+$("#stop").onclick = arreter;
+$("#reset").onclick = reinitialiser;
+reinitialiser();
+</script>
+</body>
+</html>

@@ -9,6 +9,7 @@
   <description>Un code en langage C qui permet de communiquer entre un processus serveur et un processus client via les sockets sous Linux.</description>
   <objectif>Comprendre et implémenter l'architecture client-serveur bas niveau avec les appels système sockets en C.</objectif>
   <github>https://github.com/massi273/sockets.c</github>
+  <demo>demos/sockets-ipc/index.html</demo>
   <tags>
     <tag>Langage C</tag>
     <tag>Linux</tag>
