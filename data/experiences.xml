@@ -9,14 +9,14 @@
   <experience type="projet">
     <poste>Projet de fin d'études — Projet Assensu</poste>
     <entreprise>UMMTO</entreprise>
-    <periode>2024 – 2025</periode>
+    <periode>Decembre 2025 – Juin 2026</periode>
     <lieu>Tizi-Ouzou</lieu>
     <description>Analyse des besoins, architecture logicielle et réalisation d'une application dédiée à la gestion et au suivi d'activités.</description>
     <tags>
-      <tag>Java</tag>
-      <tag>XML</tag>
-      <tag>Linux</tag>
-      <tag>Réseaux</tag>
+      <tag>Flutter</tag>
+      <tag>Nosql</tag>
+      <tag>UML</tag>
+      <tag>Firebase</tag>
     </tags>
   </experience>
 </experiences>
