@@ -8,6 +8,7 @@
   <statut>En ligne sur GitHub Pages</statut>
   <description>Projet réalisé avec FERNAN Yacine : une plateforme dédiée aux étudiants de Licence 2 Informatique regroupant les différentes matières du programme. Elle sert de portail organisé permettant d'accéder facilement aux contenus, ressources et informations liées aux modules étudiés.</description>
   <objectif>Centraliser les cours et ressources académiques de L2 Informatique dans une interface claire, rapide et simple à parcourir.</objectif>
+  <demo>demos/l2RessourceDemo/simulation-l2src.html</demo>
   <live>https://massi273.github.io/l2informatique.github.io/</live>
   <github>https://github.com/massi273/l2informatique.github.io</github>
   <tags>
