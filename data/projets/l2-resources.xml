@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projet id="l2-resources">
+  <titre>L2 Resources</titre>
+  <sousTitre>Portail de ressources pour la Licence 2 Informatique</sousTitre>
+  <type>web</type>
+  <date>Projet collaboratif</date>
+  <role>Co-développement avec FERNAN Yacine</role>
+  <statut>En ligne sur GitHub Pages</statut>
+  <description>Projet réalisé avec FERNAN Yacine : une plateforme dédiée aux étudiants de Licence 2 Informatique regroupant les différentes matières du programme. Elle sert de portail organisé permettant d'accéder facilement aux contenus, ressources et informations liées aux modules étudiés.</description>
+  <objectif>Centraliser les cours et ressources académiques de L2 Informatique dans une interface claire, rapide et simple à parcourir.</objectif>
+  <live>https://massi273.github.io/l2informatique.github.io/</live>
+  <github>https://github.com/massi273/l2informatique.github.io</github>
+  <tags>
+    <tag>HTML</tag>
+    <tag>CSS</tag>
+    <tag>JavaScript</tag>
+  </tags>
+  <fonctionnalites>
+    <item>Organisation structurée par modules de Licence 2 Informatique</item>
+    <item>Accès rapide aux supports et ressources étudiantes</item>
+    <item>Développement collaboratif et hébergement sur GitHub Pages</item>
+  </fonctionnalites>
+</projet>

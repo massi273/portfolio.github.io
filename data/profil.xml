@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<profil>
+  <nom>Brakni</nom>
+  <prenom>Massinissa</prenom>
+  <pseudo>massinissa</pseudo>
+  <titre>Étudiant à l'ESIEA • Développeur Web &amp; Logiciel</titre>
+  <invite>root@massinissa:~$</invite>
+  <hex>0x4D415353494E49535341</hex>
+  <adresse>91300 Massy</adresse>
+  <telephone>+33 7 59 33 33 29</telephone>
+  <email>massinissabrakni@gmail.com</email>
+  <accroche>Je crée des interfaces modernes et performantes. J'aime le code propre et les expériences utilisateurs soignées.</accroche>
+  <bio>Étudiant en ingénierie informatique à l'ESIEA, passionné par le développement logiciel, le back-end (Python/Tkinter, SQLite, architecture MVC), les bases de données, le web front-end (HTML, CSS, JavaScript) et les systèmes (C/Linux).</bio>
+  <aproposComplet>Étudiant en informatique passionné par le développement logiciel, je m'intéresse particulièrement au back-end et à la gestion de bases de données, tout en développant également des projets web front-end. J'ai conçu des applications en Python (Tkinter, SQLite) en appliquant une architecture MVC et de bonnes pratiques, ainsi que des interfaces web modernes en HTML, CSS et JavaScript. Je suis actuellement à la recherche d'opportunités pour approfondir mes compétences et contribuer à des projets concrets.</aproposComplet>
+  <photo>assets/images/profil.jpg</photo>
+  <cv>assets/cv.pdf</cv>
+  <reseaux>
+    <reseau id="github">
+      <titre>Profil GitHub:</titre>
+      <username>massi273</username>
+      <url>https://github.com/massi273</url>
+      <reposUrl>https://github.com/massi273?tab=repositories</reposUrl>
+      <bouton>Accéder à GitHub</bouton>
+    </reseau>
+    <reseau id="linkedin">
+      <titre>Profil LinkedIn:</titre>
+      <username>massinissa-brakni</username>
+      <url>https://www.linkedin.com/in/massinissa-brakni-03114a320/</url>
+      <bouton>Accéder à LinkedIn</bouton>
+    </reseau>
+    <reseau id="whatsapp">
+      <titre>WhatsApp</titre>
+      <username></username>
+      <url>https://wa.me/33759333329</url>
+      <bouton>Accéder à WhatsApp</bouton>
+    </reseau>
+  </reseaux>
+  <archiveAncienPortfolio>
+    <source>https://github.com/massi273/portfolio.github.io</source>
+    <titreAncien>Étudiant L3 Informatique • Développeur Web</titreAncien>
+    <emailSecondaire>massibrakni7@gmail.com</emailSecondaire>
+    <telephonesSecondaires>
+      <numero whatsapp="https://wa.me/213697994915">+213 6 97 99 49 15</numero>
+      <numero>+213 5 53 32 46 85</numero>
+    </telephonesSecondaires>
+    <reseauxSecondaires>
+      <instagram username="ma__ssiii_">https://www.instagram.com/ma__ssiii_/</instagram>
+    </reseauxSecondaires>
+  </archiveAncienPortfolio>
+</profil>

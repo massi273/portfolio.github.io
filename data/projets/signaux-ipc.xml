@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projet id="signaux-ipc">
+  <titre>Signaux-ipc</titre>
+  <sousTitre>Contrôle de processus Unix par signaux en langage C</sousTitre>
+  <type>systeme</type>
+  <date>2025</date>
+  <role>Développement système C / Linux</role>
+  <statut>Terminé — Code disponible sur GitHub</statut>
+  <description>Un code en langage C qui permet de contrôler un processus fils à partir d'un processus père en utilisant les signaux Unix sous Linux.</description>
+  <objectif>Mettre en pratique les mécanismes de communication inter-processus (IPC) et la gestion des signaux système sous Linux.</objectif>
+  <github>https://github.com/massi273/signaux-ipc</github>
+  <tags>
+    <tag>Langage C</tag>
+    <tag>Linux</tag>
+    <tag>Signaux Unix</tag>
+    <tag>IPC</tag>
+  </tags>
+  <fonctionnalites>
+    <item>Création et gestion des processus père / fils</item>
+    <item>Envoi et interception de signaux Unix en C</item>
+    <item>Synchronisation et contrôle d'exécution inter-processus</item>
+  </fonctionnalites>
+</projet>

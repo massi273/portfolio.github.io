@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projet id="sockets-ipc">
+  <titre>Sockets-ipc</titre>
+  <sousTitre>Communication client-serveur par sockets en langage C</sousTitre>
+  <type>systeme</type>
+  <date>2025</date>
+  <role>Développement système &amp; réseau C / Linux</role>
+  <statut>Terminé — Code disponible sur GitHub</statut>
+  <description>Un code en langage C qui permet de communiquer entre un processus serveur et un processus client via les sockets sous Linux.</description>
+  <objectif>Comprendre et implémenter l'architecture client-serveur bas niveau avec les appels système sockets en C.</objectif>
+  <github>https://github.com/massi273/sockets.c</github>
+  <tags>
+    <tag>Langage C</tag>
+    <tag>Linux</tag>
+    <tag>Sockets</tag>
+    <tag>Client-Serveur</tag>
+  </tags>
+  <fonctionnalites>
+    <item>Établissement d'une communication bidirectionnelle serveur / client</item>
+    <item>Échange de messages via l'API sockets POSIX</item>
+    <item>Gestion propre des descripteurs et de la fermeture des connexions</item>
+  </fonctionnalites>
+</projet>

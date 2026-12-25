@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<experiences>
+  <experience type="stage">
+    <poste>Stage Concepteur Développeur</poste>
+    <entreprise>La Direction de la Santé et de la Population</entreprise>
+    <periode>juin 2026 – août 2026</periode>
+    <description>Réalisation de projets de gestionnaire de tickets et reformulation du site web.</description>
+  </experience>
+  <experience type="projet">
+    <poste>Projet universitaire — Développement Full-Stack</poste>
+    <entreprise>ESIEA</entreprise>
+    <periode>2025 – 2026</periode>
+    <lieu>Ivry-sur-Seine / Massy</lieu>
+    <description>Conception et développement d'applications web et mobiles en équipe agile, avec modélisation de bases de données et intégration continue.</description>
+    <tags>
+      <tag>HTML/CSS</tag>
+      <tag>JavaScript</tag>
+      <tag>Git</tag>
+      <tag>SQL</tag>
+    </tags>
+  </experience>
+  <experience type="projet">
+    <poste>Projet de fin de Licence — Systèmes informatiques</poste>
+    <entreprise>UMMTO</entreprise>
+    <periode>2024 – 2025</periode>
+    <lieu>Tizi-Ouzou</lieu>
+    <description>Analyse des besoins, architecture logicielle et réalisation d'une application dédiée à la gestion et au suivi d'activités.</description>
+    <tags>
+      <tag>Java</tag>
+      <tag>XML</tag>
+      <tag>Linux</tag>
+      <tag>Réseaux</tag>
+    </tags>
+  </experience>
+</experiences>

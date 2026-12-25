@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<competences>
+  <categorie nom="Langages de programmation">
+    <competence nom="JavaScript" niveau="80" />
+    <competence nom="Python (Tkinter)" niveau="78" />
+    <competence nom="Java" niveau="78" />
+    <competence nom="Langage C" niveau="75" />
+    <competence nom="SQL / SQLite" niveau="78" />
+  </categorie>
+  <categorie nom="Développement Web">
+    <competence nom="HTML5 / CSS3" niveau="90" />
+    <competence nom="XML / DOM" niveau="85" />
+    <competence nom="Responsive Design" niveau="82" />
+    <competence nom="APIs REST" niveau="72" />
+  </categorie>
+  <categorie nom="Systèmes &amp; Réseaux">
+    <competence nom="Linux (Bash)" niveau="80" />
+    <competence nom="Signaux &amp; Sockets IPC (C)" niveau="75" />
+    <competence nom="Administration réseau" niveau="70" />
+    <competence nom="Architecture systèmes" niveau="78" />
+  </categorie>
+  <categorie nom="Outils &amp; Méthodes">
+    <competence nom="Git / GitHub" niveau="85" />
+    <competence nom="UML &amp; Architecture MVC" niveau="78" />
+    <competence nom="VS Code" niveau="90" />
+    <competence nom="Figma" niveau="75" />
+    <competence nom="Travail en équipe" niveau="88" />
+  </categorie>
+</competences>

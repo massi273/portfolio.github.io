@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projet id="gest-equip">
+  <titre>Gestionnaire d'équipement Informatique</titre>
+  <sousTitre>Application desktop de gestion de parc informatique</sousTitre>
+  <type>desktop</type>
+  <date>Projet de groupe</date>
+  <role>Back-end, Base de données &amp; Architecture MVC</role>
+  <statut>Terminé — Code disponible sur GitHub</statut>
+  <description>Projet réalisé en groupe : application desktop de gestion de parc informatique développée en Python (Tkinter) avec SQLite. J'ai pris en charge l'ensemble du back-end : modélisation de la base de données, logique métier, architecture MVC et gestion des requêtes SQL.</description>
+  <objectif>Offrir une application desktop fiable et structurée pour suivre, organiser et administrer un parc d'équipements informatiques.</objectif>
+  <github>https://github.com/massi273/gest_equip</github>
+  <tags>
+    <tag>Python</tag>
+    <tag>Tkinter</tag>
+    <tag>SQLite</tag>
+    <tag>Architecture MVC</tag>
+  </tags>
+  <fonctionnalites>
+    <item>Architecture MVC propre séparant interface, logique métier et données</item>
+    <item>Base de données SQLite et requêtes SQL complètes (CRUD)</item>
+    <item>Interface desktop réalisée avec Tkinter</item>
+    <item>Travail collaboratif en équipe</item>
+  </fonctionnalites>
+</projet>

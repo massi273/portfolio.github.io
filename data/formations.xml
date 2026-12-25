@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<formations>
+  <formation icone="graduation">
+    <titre>Étudiant à l'ESIEA</titre>
+    <periode> Septembre 2026 - Aujourd'hui</periode>
+    <description>École d'ingénieurs du numérique</description>
+  </formation>
+  <formation icone="diploma">
+    <titre>Licence en 'Systèmes informatiques' à l'UMMTO</titre>
+    <periode>Septembre 2023 - Juin 2026</periode>
+    <description>Université Mouloud Mammeri de Tizi-Ouzou</description>
+  </formation>
+</formations>

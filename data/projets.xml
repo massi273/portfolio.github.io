@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projets>
+  <projet id="portfolio-anime">
+    <titre>Portfolio Animé</titre>
+    <type>web</type>
+    <date>2026</date>
+    <resume>Portfolio one-page animé, optimisé pour la performance et le SEO, avec thème clair/sombre et modales de détails.</resume>
+    <fichier>data/projets/portfolio-anime.xml</fichier>
+    <github>https://github.com/massi273/portfolio.github.io</github>
+    <live>https://massi273.github.io/portfolio.github.io/</live>
+    <tags>
+      <tag>HTML</tag>
+      <tag>CSS</tag>
+      <tag>JavaScript</tag>
+    </tags>
+  </projet>
+  <projet id="gest-equip">
+    <titre>Gestionnaire d'équipement Informatique</titre>
+    <type>desktop</type>
+    <date>Projet de groupe</date>
+    <resume>Application desktop de gestion de parc informatique (Python/Tkinter, SQLite). Prise en charge complète du back-end, BD et architecture MVC.</resume>
+    <fichier>data/projets/gest-equip.xml</fichier>
+    <github>https://github.com/massi273/gest_equip</github>
+    <tags>
+      <tag>Python</tag>
+      <tag>Tkinter</tag>
+      <tag>SQLite</tag>
+      <tag>MVC</tag>
+    </tags>
+  </projet>
+  <projet id="l2-resources">
+    <titre>L2 Resources</titre>
+    <type>web</type>
+    <date>Projet collaboratif</date>
+    <resume>Plateforme dédiée aux étudiants de Licence 2 Informatique regroupant les matières, contenus et ressources du programme.</resume>
+    <fichier>data/projets/l2-resources.xml</fichier>
+    <github>https://github.com/massi273/l2informatique.github.io</github>
+    <live>https://massi273.github.io/l2informatique.github.io/</live>
+    <tags>
+      <tag>HTML</tag>
+      <tag>CSS</tag>
+      <tag>JavaScript</tag>
+    </tags>
+  </projet>
+  <projet id="signaux-ipc">
+    <titre>Signaux-ipc</titre>
+    <type>systeme</type>
+    <date>2025</date>
+    <resume>Programme en langage C permettant de contrôler un processus fils à partir d'un processus père à l'aide des signaux Unix.</resume>
+    <fichier>data/projets/signaux-ipc.xml</fichier>
+    <github>https://github.com/massi273/signaux-ipc</github>
+    <tags>
+      <tag>Langage C</tag>
+      <tag>Linux</tag>
+      <tag>IPC</tag>
+    </tags>
+  </projet>
+  <projet id="sockets-ipc">
+    <titre>Sockets-ipc</titre>
+    <type>systeme</type>
+    <date>2025</date>
+    <resume>Programme en langage C permettant la communication entre un processus serveur et un processus client via les sockets.</resume>
+    <fichier>data/projets/sockets-ipc.xml</fichier>
+    <github>https://github.com/massi273/sockets.c</github>
+    <tags>
+      <tag>Langage C</tag>
+      <tag>Linux</tag>
+      <tag>Sockets</tag>
+    </tags>
+  </projet>
+</projets>

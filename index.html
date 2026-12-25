@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; frame-src 'self' https:; connect-src 'self';" />
+  <title>Massinissa Brakni — Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="mobile-topbar">
+      <button type="button" class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <span class="mobile-brand">&lt;massinissa_&gt;</span>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Navigation principale">
+      <a href="#informations" class="brand-card" id="brandCard" aria-label="Accueil">
+        <div class="brand-monogram" aria-hidden="true">
+          <svg class="brand-frame" viewBox="0 0 64 64" fill="none">
+            <rect x="10" y="10" width="44" height="44" rx="10" stroke="currentColor" stroke-width="1.5" opacity="0.55" />
+            <circle cx="32" cy="32" r="24" stroke="currentColor" stroke-width="1" opacity="0.35" />
+            <line x1="6" y1="54" x2="58" y2="10" stroke="currentColor" stroke-width="1" opacity="0.25" />
+          </svg>
+          <span class="brand-letter">M</span>
+        </div>
+        <div class="brand-terminal">
+          <span class="brand-prompt" id="brandPrompt">root@massinissa:~$</span>
+          <span class="brand-handle" id="brandHandle">&lt;massinissa_&gt;</span>
+          <span class="brand-hex" id="brandHex">0x4D415353494E49535341</span>
+        </div>
+      </a>
+
+      <nav class="sidebar-nav">
+        <ul class="nav-list nav-top" id="navTop"></ul>
+        <ul class="nav-list nav-bottom" id="navBottom"></ul>
+      </nav>
+    </aside>
+
+    <main class="main-content" id="mainContent">
+      <div class="loading-state" id="loadingState">Chargement...</div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/xml.js"></script>
+  <script src="js/accueil.js"></script>
+</body>
+</html>

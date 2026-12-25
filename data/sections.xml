@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sections>
+  <section id="informations" icone="user" position="haut" actif="true">Informations personnelles</section>
+  <section id="projets" icone="projects" position="haut">Projets réalisés</section>
+  <section id="experiences" icone="briefcase" position="haut">Expérience professionnelle</section>
+  <section id="competences" icone="code" position="haut">Compétences</section>
+  <section id="parametres" icone="settings" position="bas">Paramètres</section>
+  <section id="apropos" icone="info" position="bas">À propos du site</section>
+</sections>

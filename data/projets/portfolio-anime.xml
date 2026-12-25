@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projet id="portfolio-anime">
+  <titre>Portfolio Animé</titre>
+  <sousTitre>Ancienne version — Portfolio one-page animé, optimisé et modulaire</sousTitre>
+  <type>web</type>
+  <date>2026</date>
+  <role>Conception &amp; Développement Front-End</role>
+  <statut>En ligne sur GitHub Pages</statut>
+  <description>Portfolio one-page animé, optimisé pour la performance et le SEO, intégrant une barre de réseaux sociaux, un basculement thème clair/sombre, un filtrage des projets par technologie et des fiches modales interactives.</description>
+  <objectif>Présenter mes projets web, desktop et système de façon fluide, accessible et responsive sans framework lourd.</objectif>
+  <live>https://massi273.github.io/portfolio.github.io/</live>
+  <github>https://github.com/massi273/portfolio.github.io</github>
+  <tags>
+    <tag>HTML</tag>
+    <tag>CSS</tag>
+    <tag>JavaScript</tag>
+    <tag>SEO</tag>
+  </tags>
+  <fonctionnalites>
+    <item>Thème clair / sombre sauvegardé dans localStorage</item>
+    <item>Recherche et filtrage dynamique des projets par outil</item>
+    <item>Modales détaillées générées dynamiquement avec liens GitHub et démo en ligne</item>
+    <item>Formulaire de contact avec EmailJS et design responsive</item>
+  </fonctionnalites>
+</projet>
