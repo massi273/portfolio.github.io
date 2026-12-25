@@ -9,6 +9,7 @@
   <description>Projet réalisé en groupe : application desktop de gestion de parc informatique développée en Python (Tkinter) avec SQLite. J'ai pris en charge l'ensemble du back-end : modélisation de la base de données, logique métier, architecture MVC et gestion des requêtes SQL.</description>
   <objectif>Offrir une application desktop fiable et structurée pour suivre, organiser et administrer un parc d'équipements informatiques.</objectif>
   <github>https://github.com/massi273/gest_equip</github>
+  <demo>demos/gest-equip/index.html</demo>
   <tags>
     <tag>Python</tag>
     <tag>Tkinter</tag>
