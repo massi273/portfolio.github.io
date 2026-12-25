@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signaux Unix en C : simulation</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b1215;color:#e6edf0;font:14px/1.5 system-ui,Arial,sans-serif;padding:12px}
+h1{font-size:1.1rem}
+.sous{color:#8ea0a8;margin-bottom:8px}
+button{font:inherit;color:inherit;background:#15232a;border:1px solid #2b424d;border-radius:6px;padding:4px 12px;cursor:pointer;margin:0 6px 8px 0}
+button:hover:enabled{border-color:#ffb870}button:disabled{opacity:.4;cursor:default}
+.procs{display:grid;grid-template-columns:1fr minmax(100px,150px) 1fr;gap:8px;align-items:center;margin-bottom:10px}
+.proc{border:2px solid #2b424d;border-radius:10px;padding:8px;text-align:center;min-height:84px}
+.proc.actif{border-color:#ffb870;box-shadow:0 0 14px #ffb87066}
+.proc small{display:block;color:#8ea0a8}
+.fil{position:relative;height:44px;border-bottom:2px dashed #2b424d}
+#signal{position:absolute;top:10px;left:0;transform:translateX(-50%);background:#ffb870;color:#000;border-radius:99px;padding:1px 8px;font:bold 11px ui-monospace,monospace;white-space:nowrap;opacity:0}
+.term{background:#000;border:1px solid #2b424d;border-radius:8px;font:12.5px/1.5 ui-monospace,Consolas,monospace}
+.sortie{height:150px;overflow:auto;padding:8px 10px;white-space:pre-wrap;word-break:break-word}
+form{display:flex;gap:6px;padding:0 10px 8px;color:#3ddc84}
+input{flex:1;min-width:0;border:0;background:none;font:inherit;outline:none;color:#fff}
+#info{margin-top:10px;padding:8px 12px;border-left:3px solid #ffb870;background:#15232a;min-height:3.6em}
+</style>
+</head>
+<body>
+<h1>Contrôle d'un processus fils par signaux Unix</h1>
+<p class="sous">Simulation du programme C : lancez-le, puis décidez si le fils continue son calcul.</p>
+<button id="lancer">▶ ./signaux</button><button id="oui">oui</button><button id="non">non</button><button id="stop">Ctrl+C</button><button id="reset">Réinitialiser</button>
+<div class="procs">
+  <div class="proc" id="pere"><b>Père</b><small id="pidP"></small><span id="etatP"></span></div>
+  <div class="fil"><span id="signal"></span></div>
+  <div class="proc" id="fils"><b>Fils</b><small id="pidF"></small><span id="etatF"></span></div>
+</div>
+<div class="term">
+  <div class="sortie" id="sortie"></div>
+  <form id="form"><span id="invite">$</span><input id="champ" aria-label="Saisie dans le terminal" placeholder="./signaux" autocomplete="off" spellcheck="false" maxlength="40"></form>
+</div>
+<p id="info" role="status"></p>
+<script>
+const $ = s => document.querySelector(s);
+let phase = "libre", generation = 0, pid = 4200;
+
+const ecrire = t => { const s = $("#sortie"); s.textContent += t + "\n"; s.scrollTop = s.scrollHeight; };
+const info = t => $("#info").textContent = t;
+const etats = (p, f, actif) => {
+  $("#etatP").textContent = p; $("#etatF").textContent = f;
+  $("#pere").classList.toggle("actif", actif === "pere");
+  $("#fils").classList.toggle("actif", actif === "fils");
+};
+function changer(p){
+  phase = p;
+  $("#lancer").disabled = p !== "libre";
+  $("#oui").disabled = $("#non").disabled = p !== "saisie";
+  $("#stop").disabled = p === "libre";
+  $("#invite").textContent = p === "libre" ? "$" : ">";
+  $("#champ").placeholder = p === "libre" ? "./signaux" : p === "saisie" ? "oui / non" : "";
+}
+// Attend ; renvoie false si le programme a été interrompu entre-temps
+const pause = async (g, ms = 1100) => { await new Promise(r => setTimeout(r, ms)); return g === generation; };
+function envoyer(nom, versFils){
+  $("#signal").textContent = nom;
+  $("#signal").animate([{left: versFils ? "0%" : "100%", opacity:1}, {left: versFils ? "100%" : "0%", opacity:1}], 1000);
+}
+
+async function lancer(){
+  if (phase !== "libre") return;
+  const g = generation;
+  changer("calcul");
+  pid += 2;
+  $("#pidP").textContent = "PID " + pid; $("#pidF").textContent = "PID " + (pid + 1);
+  etats("fork()", "créé", "pere");
+  info("fork() duplique le processus : le père et le fils s'exécutent en parallèle.");
+  if (!await pause(g)) return;
+  etats("pause() : attend un signal", "sleep(1)", "fils");
+  info("Le père installe son gestionnaire puis s'endort. Le fils attend 1 seconde pour lui en laisser le temps.");
+  if (!await pause(g)) return;
+  etats("pause() : attend un signal", "calcule 1 à 50", "fils");
+  ecrire("Fils : somme jusqu'à 50 = 1275");
+  info("Le fils installe ses gestionnaires (SIGUSR1, SIGUSR2) et calcule la somme de 1 à 50.");
+  if (!await pause(g)) return;
+  envoyer("SIGUSR1", false);
+  etats("réveillé", "pause() : attend la décision", "pere");
+  info("Le fils prévient le père avec kill(getppid(), SIGUSR1), qui le sort de pause().");
+  if (!await pause(g)) return;
+  ecrire("Père : le fils a calculé jusqu'à 50. Continuer ? (oui/non) : ");
+  etats("scanf() : attend votre réponse", "pause() : attend la décision", "pere");
+  info("À vous : répondez oui ou non.");
+  changer("saisie");
+}
+
+async function repondre(mot){
+  if (phase !== "saisie") return;
+  const g = generation, continuer = mot[0] === "o" || mot[0] === "O";
+  const signal = continuer ? "SIGUSR1" : "SIGUSR2";
+  changer("calcul");
+  ecrire("> " + mot);
+  envoyer(signal, true);
+  etats("kill(fils, " + signal + ")", "réveillé", "fils");
+  info(`La réponse commence par « ${mot[0]} » : le père envoie ${signal}. Le gestionnaire du fils met action à ${continuer ? 1 : 2}.`);
+  if (!await pause(g)) return;
+  etats("wait() : attend la fin du fils", continuer ? "calcule 51 à 100" : "s'arrête", "fils");
+  ecrire(continuer ? "Fils : somme finale = 5050" : "Fils : arrêté par le père.");
+  if (!await pause(g)) return;
+  etats("terminé", "terminé (exit)", "pere");
+  ecrire("Père : le fils est terminé.");
+  info("wait() a récupéré le fils : aucun processus zombie ne reste. Vous pouvez relancer le programme.");
+  changer("libre");
+}
+
+function commande(c){
+  if (!c || phase === "calcul") return;
+  if (phase === "saisie") return repondre(c.split(/\s+/)[0].slice(0, 9));
+  ecrire("$ " + c);
+  if (c === "./signaux") lancer();
+  else if (c === "clear") $("#sortie").textContent = "";
+  else if (c === "ls") ecrire("signaux  signaux.c");
+  else if (c === "help") ecrire("Commandes : ./signaux, ls, clear, help");
+  else ecrire(c.split(" ")[0] + ": command not found");
+}
+function arreter(){
+  if (phase === "libre") return;
+  generation++; ecrire("^C"); etats("interrompu", "interrompu"); changer("libre");
+  info("Ctrl+C envoie SIGINT au père et au fils : les deux s'arrêtent.");
+}
+function reinitialiser(){
+  generation++; $("#sortie").textContent = ""; $("#pidP").textContent = $("#pidF").textContent = "";
+  etats("en attente", "pas encore créé"); changer("libre");
+  info("Lancez le programme avec le bouton ou en tapant ./signaux.");
+}
+$("#form").onsubmit = e => {
+  e.preventDefault();
+  if (phase === "calcul") return;
+  commande($("#champ").value.trim()); $("#champ").value = "";
+};
+$("#lancer").onclick = () => commande("./signaux");
+$("#oui").onclick = () => repondre("oui");
+$("#non").onclick = () => repondre("non");
+$("#stop").onclick = arreter;
+$("#reset").onclick = reinitialiser;
+reinitialiser();
+</script>
+</body>
+</html>

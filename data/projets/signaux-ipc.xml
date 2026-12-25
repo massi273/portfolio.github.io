@@ -9,6 +9,7 @@
   <description>Un code en langage C qui permet de contrôler un processus fils à partir d'un processus père en utilisant les signaux Unix sous Linux.</description>
   <objectif>Mettre en pratique les mécanismes de communication inter-processus (IPC) et la gestion des signaux système sous Linux.</objectif>
   <github>https://github.com/massi273/signaux-ipc</github>
+  <demo>demos/signaux-ipc/index.html</demo>
   <tags>
     <tag>Langage C</tag>
     <tag>Linux</tag>
