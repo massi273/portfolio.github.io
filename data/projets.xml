@@ -14,7 +14,7 @@
       <tag>JavaScript</tag>
     </tags>
   </projet>
-  <projet>
+  <projet id="assensu">
     <titre> Assensu </titre>
     <type>web</type>
     <date>2026</date>
