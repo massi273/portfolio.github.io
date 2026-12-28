@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projet id="assensu">
+  <titre>Assensu</titre>
+  <sousTitre>Plateforme mobile de Location saisonnière d'appartements</sousTitre>
+  <type>web</type>
+  <date>2026</date>
+  <role>Développement Front-end &amp; Back-end avec Dart et Firebase</role>
+  <statut>En cours de développement</statut>
+  <description>Assensu est une plateforme web de location saisonnière d'appartements, offrant aux utilisateurs la possibilité de rechercher, réserver et gérer des locations de courte durée. Le projet est développé en utilisant le langage Dart pour le front-end et Firebase pour le back-end, garantissant une expérience utilisateur fluide et sécurisée.</description>
+  <objectif>Créer une plateforme intuitive et efficace pour faciliter la location saisonnière d'appartements, en mettant l'accent sur la convivialité et la sécurité des transactions.</objectif>
+  <demo>demos/assensu/index.html</demo>
+  <tags>
+
+    <tag>Dart</tag>
+    <tag>Firebase</tag>
+    <tag>UML</tag>
+  </tags>
+  <fonctionnalites>
+    <item>Recherche avancée d'appartements par critères (localisation, prix, disponibilité)</item>
+    <item>Système de réservation en ligne avec gestion des disponibilités</item>
+    <item>Interface utilisateur réactive et moderne grâce à Dart</item>
+    <item>Sécurité renforcée des données utilisateurs via Firebase Authentication</item>
+  </fonctionnalites>
+</projet>
