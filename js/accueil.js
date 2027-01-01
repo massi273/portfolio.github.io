@@ -1,6 +1,7 @@
 (async function initAccueil() {
   const main = document.getElementById('mainContent');
   const closeMobileMenu = PortfolioXML.setupMobileMenu() || (() => {});
+  const { el, iconEl, safeUrl, safeEmail, text, t } = PortfolioXML;
 
   const state = {
     profil: null,
@@ -100,111 +101,140 @@
 
   function renderInformations() {
     const p = state.profil;
-    const esc = PortfolioXML.escapeHTML;
-    const t = PortfolioXML.t;
-    const txt = (tag) => esc(PortfolioXML.text(p, tag));
 
-    const formationsHTML = Array.from(state.formations.querySelectorAll('formation'))
-      .map((f) => {
-        const icone = f.getAttribute('icone') || 'graduation';
-        const titre = esc(PortfolioXML.text(f, 'titre'));
-        return `
-          <div class="edu-entry">
-            <div class="edu-icon">${PortfolioXML.icon(icone)}</div>
-            <div>${titre}</div>
-          </div>
-        `;
-      })
-      .join('');
+    const infoItem = (label, value) =>
+      el('div', { className: 'info-item' }, `${label}: `, el('span', { textContent: value }));
 
-    const reseauxHTML = Array.from(p.querySelectorAll('reseaux > reseau'))
-      .map((r) => {
-        const id = r.getAttribute('id') || 'info';
-        const titre = esc(t(`info.title.${id}`, PortfolioXML.text(r, 'titre')));
-        const username = PortfolioXML.text(r, 'username');
-        const url = esc(PortfolioXML.safeUrl(PortfolioXML.text(r, 'url', '#')));
-        const bouton = esc(t(`info.btn.${id}`, PortfolioXML.text(r, 'bouton', 'Ouvrir')));
-        return `
-          <article class="card social-card">
-            <div>
-              <div class="social-header">
-                <div class="social-icon">${PortfolioXML.icon(id)}</div>
-                <span>${titre}</span>
-              </div>
-              <div class="social-body" style="margin-top:16px;">
-                ${username ? `${esc(t('info.username'))}: ${esc(username)}` : ''}
-              </div>
-            </div>
-            <a class="btn-dark" href="${url}" target="_blank" rel="noopener noreferrer">${bouton}</a>
-          </article>
-        `;
-      })
-      .join('');
+    const infoBanner = el(
+      'div',
+      { className: 'card info-banner' },
+      el(
+        'div',
+        { className: 'info-row' },
+        infoItem(t('info.nom'), text(p, 'nom')),
+        infoItem(t('info.prenom'), text(p, 'prenom')),
+        el('div', { className: 'info-item' }, `${t('info.adresse')} : `, el('span', { textContent: text(p, 'adresse') })),
+        infoItem(t('info.telephone'), text(p, 'telephone'))
+      ),
+      el(
+        'div',
+        { className: 'info-row info-row--centered' },
+        infoItem(t('info.email'), text(p, 'email'))
+      )
+    );
 
-    main.innerHTML = `
-      <section class="section-view">
-        <div class="card info-banner">
-          <div class="info-row">
-            <div class="info-item">${esc(t('info.nom'))}: <span>${txt('nom')}</span></div>
-            <div class="info-item">${esc(t('info.prenom'))}: <span>${txt('prenom')}</span></div>
-            <div class="info-item">${esc(t('info.adresse'))} : <span>${txt('adresse')}</span></div>
-            <div class="info-item">${esc(t('info.telephone'))}: <span>${txt('telephone')}</span></div>
-          </div>
-          <div class="info-row info-row--centered">
-            <div class="info-item">${esc(t('info.email'))}: <span>${txt('email')}</span></div>
-          </div>
-        </div>
+    const eduEntries = Array.from(state.formations.querySelectorAll('formation')).map((f) => {
+      const icone = f.getAttribute('icone') || 'graduation';
+      return el(
+        'div',
+        { className: 'edu-entry' },
+        el('div', { className: 'edu-icon' }, iconEl(icone)),
+        el('div', { textContent: text(f, 'titre') })
+      );
+    });
 
-        <div class="profile-grid">
-          <article class="card edu-card">
-            ${formationsHTML}
-          </article>
-          ${reseauxHTML}
-        </div>
+    const eduCard = el('article', { className: 'card edu-card' }, eduEntries);
 
-        <form class="card contact-card" id="contactForm">
-          <div class="contact-header">
-            <label for="senderEmail" class="contact-label">
-              ${PortfolioXML.icon('mail')}
-              <span>${esc(t('contact.label'))}</span>
-            </label>
-            <div class="contact-email-wrap">
-              <input
-                type="email"
-                id="senderEmail"
-                class="contact-input"
-                placeholder="${esc(t('contact.emailPlaceholder'))}"
-                required
-              />
-            </div>
-          </div>
+    const socialCards = Array.from(p.querySelectorAll('reseaux > reseau')).map((r) => {
+      const id = r.getAttribute('id') || 'info';
+      const titre = t(`info.title.${id}`, text(r, 'titre'));
+      const username = text(r, 'username');
+      const url = safeUrl(text(r, 'url', '#'), 'href', '#');
+      const bouton = t(`info.btn.${id}`, text(r, 'bouton', 'Ouvrir'));
 
-          <div class="message-box">
-            <textarea
-              id="messageBody"
-              class="contact-textarea"
-              placeholder="${esc(t('contact.msgPlaceholder'))}"
-              required
-            ></textarea>
-            <div class="message-actions">
-              <span class="attachment-name" id="attachmentName">${esc(state.selectedFileName)}</span>
-              <input type="file" id="attachmentInput" hidden />
-              <button type="button" class="icon-btn" id="attachBtn" title="${esc(t('contact.attachTitle'))}" aria-label="${esc(t('contact.attachTitle'))}">
-                ${PortfolioXML.icon('paperclip')}
-              </button>
-              <button type="submit" class="icon-btn" title="${esc(t('contact.sendTitle'))}" aria-label="${esc(t('contact.sendTitle'))}">
-                ${PortfolioXML.icon('send')}
-              </button>
-            </div>
-          </div>
-        </form>
-      </section>
-    `;
+      return el(
+        'article',
+        { className: 'card social-card' },
+        el(
+          'div',
+          null,
+          el(
+            'div',
+            { className: 'social-header' },
+            el('div', { className: 'social-icon' }, iconEl(id)),
+            el('span', { textContent: titre })
+          ),
+          el('div', {
+            className: 'social-body',
+            style: { marginTop: '16px' },
+            textContent: username ? `${t('info.username')}: ${username}` : ''
+          })
+        ),
+        el('a', {
+          className: 'btn-dark',
+          href: url,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          textContent: bouton
+        })
+      );
+    });
 
-    const attachBtn = document.getElementById('attachBtn');
-    const attachInput = document.getElementById('attachmentInput');
-    const attachName = document.getElementById('attachmentName');
-    const contactForm = document.getElementById('contactForm');
+    const profileGrid = el('div', { className: 'profile-grid' }, eduCard, socialCards);
+
+    const attachName = el('span', {
+      className: 'attachment-name',
+      id: 'attachmentName',
+      textContent: state.selectedFileName
+    });
+    const attachInput = el('input', { type: 'file', id: 'attachmentInput', hidden: true });
+    const attachBtn = el(
+      'button',
+      {
+        type: 'button',
+        className: 'icon-btn',
+        id: 'attachBtn',
+        title: t('contact.attachTitle'),
+        'aria-label': t('contact.attachTitle')
+      },
+      iconEl('paperclip')
+    );
+    const sendBtn = el(
+      'button',
+      {
+        type: 'submit',
+        className: 'icon-btn',
+        title: t('contact.sendTitle'),
+        'aria-label': t('contact.sendTitle')
+      },
+      iconEl('send')
+    );
+
+    const senderInput = el('input', {
+      type: 'email',
+      id: 'senderEmail',
+      className: 'contact-input',
+      placeholder: t('contact.emailPlaceholder'),
+      required: true
+    });
+    const messageArea = el('textarea', {
+      id: 'messageBody',
+      className: 'contact-textarea',
+      placeholder: t('contact.msgPlaceholder'),
+      required: true
+    });
+
+    const contactForm = el(
+      'form',
+      { className: 'card contact-card', id: 'contactForm' },
+      el(
+        'div',
+        { className: 'contact-header' },
+        el(
+          'label',
+          { for: 'senderEmail', className: 'contact-label' },
+          iconEl('mail'),
+          el('span', { textContent: t('contact.label') })
+        ),
+        el('div', { className: 'contact-email-wrap' }, senderInput)
+      ),
+      el(
+        'div',
+        { className: 'message-box' },
+        messageArea,
+        el('div', { className: 'message-actions' }, attachName, attachInput, attachBtn, sendBtn)
+      )
+    );
 
     attachBtn.addEventListener('click', () => attachInput.click());
     attachInput.addEventListener('change', () => {
@@ -218,11 +248,15 @@
 
     contactForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const targetEmail = PortfolioXML.text(state.profil, 'email', 'massinissabrakni@gmail.com');
-      const sender = document.getElementById('senderEmail').value.trim();
-      const body = document.getElementById('messageBody').value.trim();
+      const targetEmail = safeEmail(text(state.profil, 'email'), '');
+      const sender = senderInput.value.trim();
+      const body = messageArea.value.trim();
 
       if (!sender || !body) {
+        PortfolioXML.showToast(t('contact.fillRequired'));
+        return;
+      }
+      if (!targetEmail) {
         PortfolioXML.showToast(t('contact.fillRequired'));
         return;
       }
@@ -237,112 +271,154 @@
       window.location.href = `mailto:${targetEmail}?subject=${subject}&body=${fullBody}`;
       PortfolioXML.showToast(t('contact.mailOpened'));
     });
+
+    main.replaceChildren(el('section', { className: 'section-view' }, infoBanner, profileGrid, contactForm));
   }
 
   function renderProjets() {
-    const esc = PortfolioXML.escapeHTML;
-    const t = PortfolioXML.t;
     const nodes = Array.from(state.projets.querySelectorAll('projet'));
+    const typeMap = {
+      mobile: { label: t('projects.type.mobile'), icon: 'phone' },
+      web: { label: t('projects.type.web'), icon: 'globe' },
+      desktop: { label: t('projects.type.desktop'), icon: 'desktop' },
+      systeme: { label: t('projects.type.systeme'), icon: 'terminal' }
+    };
 
-    const cardsHTML = nodes
-      .map((node) => {
-        const id = esc(node.getAttribute('id') || '');
-        const titre = esc(PortfolioXML.text(node, 'titre'));
-        const type = PortfolioXML.text(node, 'type', 'web');
-        const date = esc(PortfolioXML.text(node, 'date'));
-        const resume = esc(PortfolioXML.text(node, 'resume'));
-        const image = PortfolioXML.safeUrl(PortfolioXML.text(node, 'image'), '');
-        const github = PortfolioXML.safeUrl(PortfolioXML.text(node, 'github'), '');
-        const live = PortfolioXML.safeUrl(PortfolioXML.text(node, 'live'), '');
-        const tags = Array.from(node.querySelectorAll('tag'))
-          .map((tag) => `<span class="tag">${esc(tag.textContent.trim())}</span>`)
-          .join('');
-        const typeMeta = {
-          mobile: { label: t('projects.type.mobile'), icon: 'phone' },
-          web: { label: t('projects.type.web'), icon: 'globe' },
-          desktop: { label: t('projects.type.desktop'), icon: 'desktop' },
-          systeme: { label: t('projects.type.systeme'), icon: 'terminal' }
-        }[type] || { label: t('projects.type.web'), icon: 'globe' };
-        const fallbackIcon = PortfolioXML.icon(typeMeta.icon);
-        const typeLabel = esc(typeMeta.label);
+    const cards = nodes.map((node) => {
+      const id = node.getAttribute('id') || '';
+      const encodedId = encodeURIComponent(id);
+      const titre = text(node, 'titre');
+      const type = text(node, 'type', 'web');
+      const date = text(node, 'date');
+      const resume = text(node, 'resume');
+      const image = safeUrl(text(node, 'image'), 'media', '');
+      const github = safeUrl(text(node, 'github'), 'href', '');
+      const live = safeUrl(text(node, 'live'), 'href', '');
+      const typeMeta = typeMap[type] || { label: t('projects.type.web'), icon: 'globe' };
 
-        const thumbHTML = image
-          ? `
-              <img src="${esc(image)}" alt="${titre}" data-fallback-icon="${esc(type)}" />
-              <div class="project-thumb-fallback" hidden>
-                ${fallbackIcon}
-                <span>${titre}</span>
-              </div>
-            `
-          : `
-              <div class="project-thumb-fallback">
-                ${fallbackIcon}
-                <span>${titre}</span>
-              </div>
-            `;
+      const fallback = el(
+        'div',
+        { className: 'project-thumb-fallback', hidden: Boolean(image) },
+        iconEl(typeMeta.icon),
+        el('span', { textContent: titre })
+      );
 
-        return `
-          <article class="card project-card">
-            <div class="project-thumb">
-              ${thumbHTML}
-              <span class="project-badge">${typeLabel}</span>
-            </div>
-            <div class="project-content">
-              <div class="project-top">
-                <h3 class="project-title">${titre}</h3>
-                <span class="project-date">${date}</span>
-              </div>
-              <p class="project-desc">${resume}</p>
-              <div class="tags-list">${tags}</div>
-              <div class="project-footer">
-                <a class="btn-dark" href="projet.html?id=${id}">${esc(t('projects.details'))}</a>
-                <a class="btn-simulate" href="projet.html?id=${id}#simulateur">
-                  ${PortfolioXML.icon('play')}
-                  <span>${esc(t('projects.simulate'))}</span>
-                </a>
-                ${live ? `<a class="btn-outline" href="${esc(live)}" target="_blank" rel="noopener noreferrer">${esc(t('projects.live'))}</a>` : ''}
-                ${github ? `<a class="btn-outline" href="${esc(github)}" target="_blank" rel="noopener noreferrer">${esc(t('projects.github'))}</a>` : ''}
-              </div>
-            </div>
-          </article>
-        `;
-      })
-      .join('');
+      const thumbChildren = [];
+      if (image) {
+        const img = el('img', {
+          src: image,
+          alt: titre,
+          dataset: { fallbackIcon: type }
+        });
+        const showFallback = () => {
+          img.hidden = true;
+          fallback.hidden = false;
+        };
+        img.addEventListener('error', showFallback);
+        img.addEventListener('load', () => {
+          if (img.naturalWidth === 0) showFallback();
+        });
+        thumbChildren.push(img);
+      }
+      thumbChildren.push(fallback, el('span', { className: 'project-badge', textContent: typeMeta.label }));
+
+      const tagsEl = el(
+        'div',
+        { className: 'tags-list' },
+        Array.from(node.querySelectorAll('tag')).map((tag) =>
+          el('span', { className: 'tag', textContent: tag.textContent.trim() })
+        )
+      );
+
+      const footerButtons = [
+        el('a', {
+          className: 'btn-dark',
+          href: `projet.html?id=${encodedId}`,
+          textContent: t('projects.details')
+        }),
+        el(
+          'a',
+          { className: 'btn-simulate', href: `projet.html?id=${encodedId}#simulateur` },
+          iconEl('play'),
+          el('span', { textContent: t('projects.simulate') })
+        )
+      ];
+
+      if (live) {
+        footerButtons.push(
+          el('a', {
+            className: 'btn-outline',
+            href: live,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            textContent: t('projects.live')
+          })
+        );
+      }
+      if (github) {
+        footerButtons.push(
+          el('a', {
+            className: 'btn-outline',
+            href: github,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            textContent: t('projects.github')
+          })
+        );
+      }
+
+      return el(
+        'article',
+        { className: 'card project-card' },
+        el('div', { className: 'project-thumb' }, thumbChildren),
+        el(
+          'div',
+          { className: 'project-content' },
+          el(
+            'div',
+            { className: 'project-top' },
+            el('h3', { className: 'project-title', textContent: titre }),
+            el('span', { className: 'project-date', textContent: date })
+          ),
+          el('p', { className: 'project-desc', textContent: resume }),
+          tagsEl,
+          el('div', { className: 'project-footer' }, footerButtons)
+        )
+      );
+    });
 
     const subtitle = t('projects.subtitle')
       .replace('{n}', String(nodes.length))
       .replace('{s}', nodes.length > 1 ? 's' : '');
 
-    main.innerHTML = `
-      <section class="section-view">
-        <div class="section-header">
-          <h1 class="section-title">${esc(t('projects.title'))}</h1>
-          <span class="section-subtitle">${esc(subtitle)}</span>
-        </div>
-        <div class="projects-grid">${cardsHTML}</div>
-      </section>
-    `;
+    main.replaceChildren(
+      el(
+        'section',
+        { className: 'section-view' },
+        el(
+          'div',
+          { className: 'section-header' },
+          el('h1', { className: 'section-title', textContent: t('projects.title') }),
+          el('span', { className: 'section-subtitle', textContent: subtitle })
+        ),
+        el('div', { className: 'projects-grid' }, cards)
+      )
+    );
 
     main.querySelectorAll('.project-thumb img').forEach((img) => {
-      const showFallback = () => {
+      if (img.complete && img.naturalWidth === 0) {
         img.hidden = true;
-        const fallback = img.nextElementSibling;
-        if (fallback) fallback.hidden = false;
-      };
-      img.addEventListener('error', showFallback);
-      img.addEventListener('load', () => {
-        if (img.naturalWidth === 0) showFallback();
-      });
-      if (img.complete && img.naturalWidth === 0) showFallback();
+        const fb = img.nextElementSibling;
+        if (fb) fb.hidden = false;
+      }
     });
   }
 
   function renderExperiences() {
-    const esc = PortfolioXML.escapeHTML;
     const rawNodes = Array.from(state.experiences.querySelectorAll('experience'));
 
     const items = rawNodes.map((node) => {
-      const poste = PortfolioXML.text(node, 'poste');
+      const poste = text(node, 'poste');
       const attrType = (node.getAttribute('type') || '').toLowerCase();
       const type = attrType === 'stage' || attrType === 'projet'
         ? attrType
@@ -351,12 +427,12 @@
       return {
         type,
         poste,
-        entreprise: PortfolioXML.text(node, 'entreprise'),
-        periode: PortfolioXML.text(node, 'periode'),
-        lieu: PortfolioXML.text(node, 'lieu'),
-        description: PortfolioXML.text(node, 'description'),
+        entreprise: text(node, 'entreprise'),
+        periode: text(node, 'periode'),
+        lieu: text(node, 'lieu'),
+        description: text(node, 'description'),
         tags: Array.from(node.querySelectorAll('tag'))
-          .map((t) => t.textContent.trim())
+          .map((tag) => tag.textContent.trim())
           .filter(Boolean)
       };
     });
@@ -370,347 +446,361 @@
     const filter = state.expFilter || 'all';
     const visible = filter === 'all' ? items : items.filter((i) => i.type === filter);
 
-    const t = PortfolioXML.t;
     const tabs = [
       { id: 'all', label: t('exp.all'), count: counts.all },
       { id: 'stage', label: t('exp.stage'), count: counts.stage },
       { id: 'projet', label: t('exp.projet'), count: counts.projet }
     ];
 
-    const filterBarHTML = tabs
-      .map(
-        (tab) => `
-          <button
-            type="button"
-            class="exp-tab${filter === tab.id ? ' active' : ''}"
-            data-exp-filter="${tab.id}"
-            role="tab"
-            aria-selected="${filter === tab.id}"
-          >
-            <span>${esc(tab.label)}</span>
-            <span class="exp-tab-count">${tab.count}</span>
-          </button>
-        `
-      )
-      .join('');
+    const filterBar = el(
+      'nav',
+      { className: 'exp-filter-bar', role: 'tablist', 'aria-label': 'Filtrer les expériences' },
+      tabs.map((tab) => {
+        const btn = el(
+          'button',
+          {
+            type: 'button',
+            className: 'exp-tab' + (filter === tab.id ? ' active' : ''),
+            dataset: { expFilter: tab.id },
+            role: 'tab',
+            'aria-selected': String(filter === tab.id)
+          },
+          el('span', { textContent: tab.label }),
+          el('span', { className: 'exp-tab-count', textContent: String(tab.count) })
+        );
+        btn.addEventListener('click', () => {
+          if (tab.id === state.expFilter) return;
+          state.expFilter = tab.id;
+          renderExperiences();
+        });
+        return btn;
+      })
+    );
 
-    const timelineHTML = visible.length
-      ? visible
-          .map((item) => {
-            const isStage = item.type === 'stage';
-            const typeBadge = isStage ? esc(t('exp.badge.stage')) : esc(t('exp.badge.projet'));
-            const metaChips = [
-              item.periode
-                ? `<span class="exp-chip">${PortfolioXML.icon('calendar')}<span>${esc(item.periode)}</span></span>`
-                : '',
-              item.lieu
-                ? `<span class="exp-chip">${PortfolioXML.icon('pin')}<span>${esc(item.lieu)}</span></span>`
-                : ''
-            ]
-              .filter(Boolean)
-              .join('');
+    const timelineContent = visible.length
+      ? visible.map((item) => {
+          const isStage = item.type === 'stage';
+          const metaChips = [];
+          if (item.periode) {
+            metaChips.push(
+              el('span', { className: 'exp-chip' }, iconEl('calendar'), el('span', { textContent: item.periode }))
+            );
+          }
+          if (item.lieu) {
+            metaChips.push(
+              el('span', { className: 'exp-chip' }, iconEl('pin'), el('span', { textContent: item.lieu }))
+            );
+          }
 
-            const tagsHTML = item.tags.length
-              ? `<div class="tags-list">${item.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>`
-              : '';
+          return el(
+            'div',
+            { className: 'exp-item' + (isStage ? ' is-stage' : '') },
+            el('div', { className: 'exp-marker', 'aria-hidden': 'true' }),
+            el(
+              'article',
+              { className: 'card exp-card' + (isStage ? ' is-stage' : '') },
+              el(
+                'div',
+                { className: 'exp-header' },
+                el(
+                  'div',
+                  { className: 'exp-heading' },
+                  el('span', {
+                    className: 'exp-type-badge' + (isStage ? ' is-stage' : ''),
+                    textContent: isStage ? t('exp.badge.stage') : t('exp.badge.projet')
+                  }),
+                  el('h3', { className: 'exp-role', textContent: item.poste }),
+                  item.entreprise ? el('div', { className: 'exp-company', textContent: item.entreprise }) : null
+                ),
+                metaChips.length ? el('div', { className: 'exp-meta' }, metaChips) : null
+              ),
+              item.description ? el('p', { className: 'exp-desc', textContent: item.description }) : null,
+              item.tags.length
+                ? el('div', { className: 'tags-list' }, item.tags.map((tg) => el('span', { className: 'tag', textContent: tg })))
+                : null
+            )
+          );
+        })
+      : [el('div', { className: 'card exp-empty', textContent: t('exp.empty') })];
 
-            return `
-              <div class="exp-item${isStage ? ' is-stage' : ''}">
-                <div class="exp-marker" aria-hidden="true"></div>
-                <article class="card exp-card${isStage ? ' is-stage' : ''}">
-                  <div class="exp-header">
-                    <div class="exp-heading">
-                      <span class="exp-type-badge${isStage ? ' is-stage' : ''}">${typeBadge}</span>
-                      <h3 class="exp-role">${esc(item.poste)}</h3>
-                      ${item.entreprise ? `<div class="exp-company">${esc(item.entreprise)}</div>` : ''}
-                    </div>
-                    ${metaChips ? `<div class="exp-meta">${metaChips}</div>` : ''}
-                  </div>
-                  ${item.description ? `<p class="exp-desc">${esc(item.description)}</p>` : ''}
-                  ${tagsHTML}
-                </article>
-              </div>
-            `;
+    main.replaceChildren(
+      el(
+        'section',
+        { className: 'section-view' },
+        el(
+          'div',
+          { className: 'section-header' },
+          el('h1', { className: 'section-title', textContent: t('exp.title') }),
+          el('span', {
+            className: 'section-subtitle',
+            textContent: `${counts.stage} ${t('exp.stage')} · ${counts.projet} ${t('exp.projet')}`
           })
-          .join('')
-      : `<div class="card exp-empty">${esc(t('exp.empty'))}</div>`;
-
-    main.innerHTML = `
-      <section class="section-view">
-        <div class="section-header">
-          <h1 class="section-title">${esc(t('exp.title'))}</h1>
-          <span class="section-subtitle">${counts.stage} ${esc(t('exp.stage'))} · ${counts.projet} ${esc(t('exp.projet'))}</span>
-        </div>
-
-        <nav class="exp-filter-bar" role="tablist" aria-label="Filtrer les expériences">
-          ${filterBarHTML}
-        </nav>
-
-        <div class="exp-timeline${visible.length === 1 ? ' is-single' : ''}">${timelineHTML}</div>
-      </section>
-    `;
-
-    main.querySelectorAll('[data-exp-filter]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const nextFilter = btn.dataset.expFilter;
-        if (nextFilter === state.expFilter) return;
-        state.expFilter = nextFilter;
-        renderExperiences();
-      });
-    });
+        ),
+        filterBar,
+        el('div', { className: 'exp-timeline' + (visible.length === 1 ? ' is-single' : '') }, timelineContent)
+      )
+    );
   }
 
   function renderCompetences() {
-    const esc = PortfolioXML.escapeHTML;
     const cats = Array.from(state.competences.querySelectorAll('categorie'));
 
-    const gridHTML = cats
-      .map((cat) => {
-        const nom = esc(cat.getAttribute('nom') || 'Compétences');
-        const items = Array.from(cat.querySelectorAll('competence'))
-          .map((c) => {
-            const label = esc(c.getAttribute('nom') || '');
-            const niveau = Math.min(100, Math.max(0, parseInt(c.getAttribute('niveau') || '0', 10)));
-            return `
-              <div class="skill-row">
-                <div class="skill-info">
-                  <span>${label}</span>
-                  <span>${niveau}%</span>
-                </div>
-                <div class="skill-bar">
-                  <div class="skill-fill" style="width:${niveau}%"></div>
-                </div>
-              </div>
-            `;
-          })
-          .join('');
+    const cards = cats.map((cat) => {
+      const nom = cat.getAttribute('nom') || 'Compétences';
+      const rows = Array.from(cat.querySelectorAll('competence')).map((c) => {
+        const label = c.getAttribute('nom') || '';
+        const niveau = Math.min(100, Math.max(0, parseInt(c.getAttribute('niveau') || '0', 10) || 0));
+        return el(
+          'div',
+          { className: 'skill-row' },
+          el(
+            'div',
+            { className: 'skill-info' },
+            el('span', { textContent: label }),
+            el('span', { textContent: `${niveau}%` })
+          ),
+          el(
+            'div',
+            { className: 'skill-bar' },
+            el('div', { className: 'skill-fill', style: { width: `${niveau}%` } })
+          )
+        );
+      });
 
-        return `
-          <article class="card">
-            <h3 class="skill-cat-title">${nom}</h3>
-            <div class="skill-items">${items}</div>
-          </article>
-        `;
-      })
-      .join('');
+      return el(
+        'article',
+        { className: 'card' },
+        el('h3', { className: 'skill-cat-title', textContent: nom }),
+        el('div', { className: 'skill-items' }, rows)
+      );
+    });
 
-    main.innerHTML = `
-      <section class="section-view">
-        <div class="section-header">
-          <h1 class="section-title">${esc(PortfolioXML.t('skills.title'))}</h1>
-          <span class="section-subtitle">${esc(PortfolioXML.t('skills.subtitle'))}</span>
-        </div>
-        <div class="skills-grid">${gridHTML}</div>
-      </section>
-    `;
+    main.replaceChildren(
+      el(
+        'section',
+        { className: 'section-view' },
+        el(
+          'div',
+          { className: 'section-header' },
+          el('h1', { className: 'section-title', textContent: t('skills.title') }),
+          el('span', { className: 'section-subtitle', textContent: t('skills.subtitle') })
+        ),
+        el('div', { className: 'skills-grid' }, cards)
+      )
+    );
   }
 
   function renderParametres() {
     const prefs = PortfolioXML.loadPrefs();
-    const esc = PortfolioXML.escapeHTML;
-    const t = PortfolioXML.t;
-    const active = (ok) => (ok ? ' active' : '');
 
-    const langBtnsHTML = PortfolioXML.LANGUAGES.map(
-      (l) => `
-        <button type="button" class="lang-btn${active(prefs.lang === l.code)}" data-lang="${l.code}">
-          <span class="lang-flag" aria-hidden="true">${l.flag}</span>
-          <span class="lang-meta">
-            <span class="lang-native">${esc(l.native)}</span>
-            <span class="lang-sub">${esc(l.label)}</span>
-          </span>
-        </button>
-      `
-    ).join('');
-
-    main.innerHTML = `
-      <section class="section-view">
-        <div class="section-header">
-          <h1 class="section-title">${esc(t('settings.title'))}</h1>
-          <span class="section-subtitle">${esc(t('settings.subtitle'))}</span>
-        </div>
-
-        <div class="settings-grid">
-          <article class="card setting-group settings-card-full">
-            <div>
-              <h3 class="setting-title">${esc(t('settings.lang.title'))}</h3>
-              <p class="setting-desc">${esc(t('settings.lang.desc'))}</p>
-            </div>
-            <div class="lang-grid">${langBtnsHTML}</div>
-          </article>
-
-          <article class="card setting-group">
-            <div>
-              <h3 class="setting-title">${esc(t('settings.theme.title'))}</h3>
-              <p class="setting-desc">${esc(t('settings.theme.desc'))}</p>
-            </div>
-            <div class="option-row">
-              <button type="button" class="option-btn${active(prefs.theme === 'light')}" data-theme="light">${esc(t('settings.theme.light'))}</button>
-              <button type="button" class="option-btn${active(prefs.theme === 'dark')}" data-theme="dark">${esc(t('settings.theme.dark'))}</button>
-              <button type="button" class="option-btn${active(prefs.theme === 'system')}" data-theme="system">${esc(t('settings.theme.system'))}</button>
-            </div>
-          </article>
-
-          <article class="card setting-group">
-            <div>
-              <h3 class="setting-title">${esc(t('settings.accent.title'))}</h3>
-              <p class="setting-desc">${esc(t('settings.accent.desc'))}</p>
-            </div>
-            <div class="option-row">
-              <button type="button" class="option-btn${active(prefs.accent === 'teal')}" data-accent="teal">
-                <span class="color-dot" style="background:#28c2bc"></span>${esc(t('settings.accent.teal'))}
-              </button>
-              <button type="button" class="option-btn${active(prefs.accent === 'green')}" data-accent="green">
-                <span class="color-dot" style="background:#22c55e"></span>${esc(t('settings.accent.green'))}
-              </button>
-              <button type="button" class="option-btn${active(prefs.accent === 'blue')}" data-accent="blue">
-                <span class="color-dot" style="background:#38bdf8"></span>${esc(t('settings.accent.blue'))}
-              </button>
-              <button type="button" class="option-btn${active(prefs.accent === 'purple')}" data-accent="purple">
-                <span class="color-dot" style="background:#a78bfa"></span>${esc(t('settings.accent.purple'))}
-              </button>
-              <button type="button" class="option-btn${active(prefs.accent === 'orange')}" data-accent="orange">
-                <span class="color-dot" style="background:#fb923c"></span>${esc(t('settings.accent.orange'))}
-              </button>
-            </div>
-          </article>
-
-          <article class="card setting-group">
-            <div>
-              <h3 class="setting-title">${esc(t('settings.font.title'))}</h3>
-              <p class="setting-desc">${esc(t('settings.font.desc'))}</p>
-            </div>
-            <div class="option-row">
-              <button type="button" class="option-btn${active(prefs.font === 'small')}" data-font="small">${esc(t('settings.font.small'))}</button>
-              <button type="button" class="option-btn${active(prefs.font === 'normal')}" data-font="normal">${esc(t('settings.font.normal'))}</button>
-              <button type="button" class="option-btn${active(prefs.font === 'large')}" data-font="large">${esc(t('settings.font.large'))}</button>
-            </div>
-          </article>
-
-          <article class="card setting-group">
-            <div>
-              <h3 class="setting-title">${esc(t('settings.border.title'))}</h3>
-              <p class="setting-desc">${esc(t('settings.border.desc'))}</p>
-            </div>
-            <div class="option-row">
-              <button type="button" class="option-btn${active(prefs.border === 'bold')}" data-border="bold">${esc(t('settings.border.bold'))}</button>
-              <button type="button" class="option-btn${active(prefs.border === 'soft')}" data-border="soft">${esc(t('settings.border.soft'))}</button>
-            </div>
-          </article>
-
-          <article class="card setting-group">
-            <div>
-              <h3 class="setting-title">${esc(t('settings.layout.title'))}</h3>
-              <p class="setting-desc">${esc(t('settings.layout.desc'))}</p>
-            </div>
-            <div class="option-row">
-              <button type="button" class="option-btn${active(prefs.layout === 'full')}" data-layout="full">${esc(t('settings.layout.full'))}</button>
-              <button type="button" class="option-btn${active(prefs.layout === 'centered')}" data-layout="centered">${esc(t('settings.layout.centered'))}</button>
-            </div>
-          </article>
-
-          <article class="card setting-group">
-            <div>
-              <h3 class="setting-title">${esc(t('settings.motion.title'))}</h3>
-              <p class="setting-desc">${esc(t('settings.motion.desc'))}</p>
-            </div>
-            <div class="option-row">
-              <button type="button" class="option-btn${active(prefs.motion === 'on')}" data-motion="on">${esc(t('settings.motion.on'))}</button>
-              <button type="button" class="option-btn${active(prefs.motion === 'reduced')}" data-motion="reduced">${esc(t('settings.motion.reduced'))}</button>
-            </div>
-          </article>
-
-          <article class="card setting-group settings-card-full">
-            <div>
-              <h3 class="setting-title">${esc(t('settings.reset.title'))}</h3>
-              <p class="setting-desc">${esc(t('settings.reset.desc'))}</p>
-            </div>
-            <div class="option-row">
-              <button type="button" class="btn-outline" id="resetPrefsBtn">${esc(t('settings.reset.btn'))}</button>
-            </div>
-          </article>
-        </div>
-      </section>
-    `;
-
-    const bindPref = (attr, key) => {
-      main.querySelectorAll(`[data-${attr}]`).forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const val = btn.dataset[attr];
-          const next = { ...PortfolioXML.loadPrefs(), [key]: val };
-          PortfolioXML.savePrefs(next);
-          if (key === 'lang') {
-            PortfolioXML.renderSidebarNav(state.sections, state.activeSection, (id) => navigate(id));
-            renderParametres();
-            const langObj = PortfolioXML.LANGUAGES.find((l) => l.code === val);
-            PortfolioXML.showToast(`${PortfolioXML.t('settings.toast.lang')} : ${langObj ? langObj.native : val}`);
-          } else {
-            renderParametres();
-            PortfolioXML.showToast(btn.textContent.trim());
-          }
-        });
+    const makeOptionBtn = (prefKey, value, label, colorHex = '') => {
+      const btn = el(
+        'button',
+        {
+          type: 'button',
+          className: 'option-btn' + (prefs[prefKey] === value ? ' active' : '')
+        },
+        colorHex ? el('span', { className: 'color-dot', style: { background: colorHex } }) : null,
+        label
+      );
+      btn.addEventListener('click', () => {
+        const next = { ...PortfolioXML.loadPrefs(), [prefKey]: value };
+        PortfolioXML.savePrefs(next);
+        renderParametres();
+        PortfolioXML.showToast(label);
       });
+      return btn;
     };
 
-    bindPref('lang', 'lang');
-    bindPref('theme', 'theme');
-    bindPref('accent', 'accent');
-    bindPref('font', 'font');
-    bindPref('border', 'border');
-    bindPref('layout', 'layout');
-    bindPref('motion', 'motion');
+    const langGrid = el(
+      'div',
+      { className: 'lang-grid' },
+      PortfolioXML.LANGUAGES.map((l) => {
+        const btn = el(
+          'button',
+          {
+            type: 'button',
+            className: 'lang-btn' + (prefs.lang === l.code ? ' active' : '')
+          },
+          el('span', { className: 'lang-flag', 'aria-hidden': 'true', textContent: l.flag }),
+          el(
+            'span',
+            { className: 'lang-meta' },
+            el('span', { className: 'lang-native', textContent: l.native }),
+            el('span', { className: 'lang-sub', textContent: l.label })
+          )
+        );
+        btn.addEventListener('click', () => {
+          const next = { ...PortfolioXML.loadPrefs(), lang: l.code };
+          PortfolioXML.savePrefs(next);
+          PortfolioXML.renderSidebarNav(state.sections, state.activeSection, (id) => navigate(id));
+          renderParametres();
+          PortfolioXML.showToast(`${PortfolioXML.t('settings.toast.lang')} : ${l.native}`);
+        });
+        return btn;
+      })
+    );
 
-    document.getElementById('resetPrefsBtn').addEventListener('click', () => {
+    const settingCard = (titleKey, descKey, content, full = false) =>
+      el(
+        'article',
+        { className: 'card setting-group' + (full ? ' settings-card-full' : '') },
+        el(
+          'div',
+          null,
+          el('h3', { className: 'setting-title', textContent: t(titleKey) }),
+          el('p', { className: 'setting-desc', textContent: t(descKey) })
+        ),
+        content
+      );
+
+    const resetBtn = el('button', {
+      type: 'button',
+      className: 'btn-outline',
+      id: 'resetPrefsBtn',
+      textContent: t('settings.reset.btn')
+    });
+    resetBtn.addEventListener('click', () => {
       PortfolioXML.savePrefs(PortfolioXML.DEFAULT_PREFS);
       PortfolioXML.renderSidebarNav(state.sections, state.activeSection, (id) => navigate(id));
       renderParametres();
       PortfolioXML.showToast(PortfolioXML.t('settings.reset.toast'));
     });
+
+    main.replaceChildren(
+      el(
+        'section',
+        { className: 'section-view' },
+        el(
+          'div',
+          { className: 'section-header' },
+          el('h1', { className: 'section-title', textContent: t('settings.title') }),
+          el('span', { className: 'section-subtitle', textContent: t('settings.subtitle') })
+        ),
+        el(
+          'div',
+          { className: 'settings-grid' },
+          settingCard('settings.lang.title', 'settings.lang.desc', langGrid, true),
+          settingCard(
+            'settings.theme.title',
+            'settings.theme.desc',
+            el(
+              'div',
+              { className: 'option-row' },
+              makeOptionBtn('theme', 'light', t('settings.theme.light')),
+              makeOptionBtn('theme', 'dark', t('settings.theme.dark')),
+              makeOptionBtn('theme', 'system', t('settings.theme.system'))
+            )
+          ),
+          settingCard(
+            'settings.accent.title',
+            'settings.accent.desc',
+            el(
+              'div',
+              { className: 'option-row' },
+              makeOptionBtn('accent', 'teal', t('settings.accent.teal'), '#28c2bc'),
+              makeOptionBtn('accent', 'green', t('settings.accent.green'), '#22c55e'),
+              makeOptionBtn('accent', 'blue', t('settings.accent.blue'), '#38bdf8'),
+              makeOptionBtn('accent', 'purple', t('settings.accent.purple'), '#a78bfa'),
+              makeOptionBtn('accent', 'orange', t('settings.accent.orange'), '#fb923c')
+            )
+          ),
+          settingCard(
+            'settings.font.title',
+            'settings.font.desc',
+            el(
+              'div',
+              { className: 'option-row' },
+              makeOptionBtn('font', 'small', t('settings.font.small')),
+              makeOptionBtn('font', 'normal', t('settings.font.normal')),
+              makeOptionBtn('font', 'large', t('settings.font.large'))
+            )
+          ),
+          settingCard(
+            'settings.border.title',
+            'settings.border.desc',
+            el(
+              'div',
+              { className: 'option-row' },
+              makeOptionBtn('border', 'bold', t('settings.border.bold')),
+              makeOptionBtn('border', 'soft', t('settings.border.soft'))
+            )
+          ),
+          settingCard(
+            'settings.layout.title',
+            'settings.layout.desc',
+            el(
+              'div',
+              { className: 'option-row' },
+              makeOptionBtn('layout', 'full', t('settings.layout.full')),
+              makeOptionBtn('layout', 'centered', t('settings.layout.centered'))
+            )
+          ),
+          settingCard(
+            'settings.motion.title',
+            'settings.motion.desc',
+            el(
+              'div',
+              { className: 'option-row' },
+              makeOptionBtn('motion', 'on', t('settings.motion.on')),
+              makeOptionBtn('motion', 'reduced', t('settings.motion.reduced'))
+            )
+          ),
+          settingCard('settings.reset.title', 'settings.reset.desc', el('div', { className: 'option-row' }, resetBtn), true)
+        )
+      )
+    );
   }
 
   function renderApropos() {
-    const esc = PortfolioXML.escapeHTML;
-    const t = PortfolioXML.t;
-    const cvUrl = esc(PortfolioXML.text(state.profil, 'cv', 'assets/cv.pdf'));
-    const nom = esc(
-      `${PortfolioXML.text(state.profil, 'prenom')} ${PortfolioXML.text(state.profil, 'nom')}`
+    const cvUrl = safeUrl(text(state.profil, 'cv', 'assets/cv.pdf'), 'href', '#');
+    const nom = `${text(state.profil, 'prenom')} ${text(state.profil, 'nom')}`.trim();
+
+    const gotoBtn = el('button', {
+      type: 'button',
+      className: 'btn-outline',
+      id: 'gotoProjectsBtn',
+      textContent: t('about.explore')
+    });
+    gotoBtn.addEventListener('click', () => navigate('projets'));
+
+    main.replaceChildren(
+      el(
+        'section',
+        { className: 'section-view' },
+        el(
+          'div',
+          { className: 'section-header' },
+          el('h1', { className: 'section-title', textContent: t('about.title') }),
+          el('span', { className: 'section-subtitle', textContent: t('about.subtitle') })
+        ),
+        el(
+          'article',
+          { className: 'card' },
+          el('h3', { className: 'skill-cat-title', textContent: t('about.how') }),
+          el(
+            'ul',
+            { className: 'about-list' },
+            el('li', null, `${t('about.li1')} `, el('strong', { textContent: nom }), '.'),
+            el('li', { textContent: t('about.li2') }),
+            el('li', { textContent: t('about.li3') }),
+            el('li', { textContent: t('about.li4') })
+          ),
+          el(
+            'div',
+            { style: { marginTop: '18px', display: 'flex', flexWrap: 'wrap', gap: '10px' } },
+            el('a', {
+              className: 'btn-dark',
+              style: { width: 'auto' },
+              href: cvUrl,
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              textContent: t('about.cv')
+            }),
+            gotoBtn
+          )
+        )
+      )
     );
-
-    main.innerHTML = `
-      <section class="section-view">
-        <div class="section-header">
-          <h1 class="section-title">${esc(t('about.title'))}</h1>
-          <span class="section-subtitle">${esc(t('about.subtitle'))}</span>
-        </div>
-
-        <div class="about-grid">
-          <article class="card">
-            <h3 class="skill-cat-title">${esc(t('about.how'))}</h3>
-            <ul class="about-list">
-              <li>${esc(t('about.li1'))} <strong>${nom}</strong>.</li>
-              <li>${esc(t('about.li2'))}</li>
-              <li>${esc(t('about.li3'))}</li>
-              <li>${esc(t('about.li4'))}</li>
-            </ul>
-            <div style="margin-top:18px; display:flex; flex-wrap:wrap; gap:10px;">
-              <a class="btn-dark" style="width:auto;" href="${cvUrl}" target="_blank" rel="noopener noreferrer">${esc(t('about.cv'))}</a>
-              <button type="button" class="btn-outline" id="gotoProjectsBtn">${esc(t('about.explore'))}</button>
-            </div>
-          </article>
-
-          <article class="card">
-            <h3 class="skill-cat-title">${esc(t('about.add'))}</h3>
-            <pre class="about-code">1. Créer data/projets/mon-projet.xml
-2. Ajouter l'entrée dans data/projets.xml
-3. Placer les images dans
-   assets/images/projets/mon-projet/
-4. (Optionnel) Démo dans
-   demos/mon-projet/index.html</pre>
-          </article>
-        </div>
-      </section>
-    `;
-
-    document.getElementById('gotoProjectsBtn').addEventListener('click', () => navigate('projets'));
   }
 })();

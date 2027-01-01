@@ -1,9 +1,34 @@
 (async function initProjet() {
   const main = document.getElementById('projetMain');
+  const { el, iconEl, safeUrl, text, t } = PortfolioXML;
   PortfolioXML.setupMobileMenu();
 
   const params = new URLSearchParams(window.location.search);
-  const projectId = params.get('id');
+  const requestedId = (params.get('id') || '').trim();
+
+  function renderNotFound() {
+    main.replaceChildren(
+      el(
+        'section',
+        { className: 'project-detail-view' },
+        el(
+          'div',
+          { className: 'detail-topbar' },
+          el('a', { href: 'index.html#projets', className: 'btn-outline', textContent: t('detail.back') })
+        ),
+        el(
+          'div',
+          { className: 'card' },
+          el('h1', {
+            className: 'detail-title',
+            style: { marginBottom: '10px' },
+            textContent: t('detail.notFound')
+          }),
+          el('p', { className: 'detail-text', textContent: t('detail.notFound') })
+        )
+      )
+    );
+  }
 
   try {
     const [profil, sections, projetsIndex] = await Promise.all([
@@ -17,208 +42,310 @@
       window.location.href = `index.html#${sectionId}`;
     });
 
-    if (!projectId) {
-      throw new Error('Aucun identifiant de projet fourni (?id=...).');
+    if (!requestedId) {
+      renderNotFound();
+      return;
     }
 
-    const indexEntry = projetsIndex.querySelector(`projet[id="${CSS.escape(projectId)}"]`);
-    const xmlPath = indexEntry
-      ? PortfolioXML.text(indexEntry, 'fichier', `data/projets/${projectId}.xml`)
-      : `data/projets/${projectId}.xml`;
+    const indexEntry = Array.from(projetsIndex.querySelectorAll('projet')).find(
+      (node) => node.getAttribute('id') === requestedId
+    );
+    if (!indexEntry) {
+      renderNotFound();
+      return;
+    }
 
-    const detailDoc = await PortfolioXML.loadXML(xmlPath);
-    renderDetail(detailDoc);
+    const validatedId = indexEntry.getAttribute('id');
+    const rawXmlPath = text(indexEntry, 'fichier', '');
+    if (!/^data\/projets\/[a-z0-9_-]+\.xml$/i.test(rawXmlPath)) {
+      renderNotFound();
+      return;
+    }
+
+    const detailDoc = await PortfolioXML.loadXML(rawXmlPath);
+    renderDetail(detailDoc, validatedId);
   } catch (error) {
     console.error(error);
-    main.innerHTML = `
-      <section class="project-detail-view">
-        <div class="detail-topbar">
-          <a href="index.html#projets" class="btn-outline">${PortfolioXML.escapeHTML(PortfolioXML.t('detail.back'))}</a>
-        </div>
-        <div class="card">
-          <h1 class="detail-title" style="margin-bottom:10px;">${PortfolioXML.escapeHTML(PortfolioXML.t('detail.notFound'))}</h1>
-          <p class="detail-text">${PortfolioXML.escapeHTML(error.message)}</p>
-        </div>
-      </section>
-    `;
+    renderNotFound();
   }
 
-  function renderDetail(doc) {
-    const esc = PortfolioXML.escapeHTML;
+  function renderDetail(doc, projectId) {
     const root = doc.querySelector('projet');
-    const titre = esc(PortfolioXML.text(root, 'titre', 'Projet'));
-    const sousTitre = esc(PortfolioXML.text(root, 'sousTitre'));
-    const type = PortfolioXML.text(root, 'type', 'web');
-    const date = esc(PortfolioXML.text(root, 'date'));
-    const role = esc(PortfolioXML.text(root, 'role'));
-    const statut = esc(PortfolioXML.text(root, 'statut'));
-    const description = esc(PortfolioXML.text(root, 'description'));
-    const objectif = esc(PortfolioXML.text(root, 'objectif'));
-    const demo = PortfolioXML.safeUrl(PortfolioXML.text(root, 'demo') || PortfolioXML.text(root, 'simulation'), '');
-    const live = PortfolioXML.safeUrl(PortfolioXML.text(root, 'live'), '');
-    const github = PortfolioXML.safeUrl(PortfolioXML.text(root, 'github'), '');
+    if (!root) {
+      renderNotFound();
+      return;
+    }
+
+    const titre = text(root, 'titre', 'Projet');
+    const sousTitre = text(root, 'sousTitre');
+    const type = text(root, 'type', 'web');
+    const date = text(root, 'date');
+    const role = text(root, 'role');
+    const statut = text(root, 'statut');
+    const description = text(root, 'description');
+    const objectif = text(root, 'objectif');
+    const demoRaw = text(root, 'demo') || text(root, 'simulation');
+    const demo = safeUrl(demoRaw, 'iframe', '');
+    const live = safeUrl(text(root, 'live'), 'href', '');
+    const github = safeUrl(text(root, 'github'), 'href', '');
     const simPath = `demos/${projectId}/index.html`;
+    const typeLabel = t(`detail.type.${type}`, t('detail.type.web'));
 
-    const t = PortfolioXML.t;
-    const typeLabel = esc(t(`detail.type.${type}`, t('detail.type.web')));
+    document.title = `${titre} — Massinissa Brakni`;
 
-    document.title = `${PortfolioXML.text(root, 'titre', 'Projet')} — Massinissa Brakni`;
+    const actionButtons = [
+      el(
+        'a',
+        { className: 'btn-simulate', href: '#simulateur' },
+        iconEl('play'),
+        el('span', { textContent: t('detail.simulate') })
+      )
+    ];
+    if (live) {
+      actionButtons.push(
+        el('a', {
+          className: 'btn-dark',
+          href: live,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          textContent: t('detail.live')
+        })
+      );
+    }
+    if (demo) {
+      actionButtons.push(
+        el('a', {
+          className: 'btn-dark',
+          href: demo,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          textContent: t('detail.demo')
+        })
+      );
+    }
+    if (github) {
+      actionButtons.push(
+        el('a', {
+          className: 'btn-outline',
+          href: github,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          textContent: t('detail.github')
+        })
+      );
+    }
 
-    const tagsHTML = Array.from(root.querySelectorAll('tags > tag'))
-      .map((t) => `<span class="tag">${esc(t.textContent.trim())}</span>`)
-      .join('');
+    const topbar = el(
+      'div',
+      { className: 'detail-topbar' },
+      el('a', { href: 'index.html#projets', className: 'btn-outline', textContent: t('detail.back') }),
+      el('div', { className: 'detail-actions' }, actionButtons)
+    );
 
-    const featuresHTML = Array.from(root.querySelectorAll('fonctionnalites > item'))
-      .map((item) => `<li>${esc(item.textContent.trim())}</li>`)
-      .join('');
+    const tagsEl = el(
+      'div',
+      { className: 'tags-list' },
+      Array.from(root.querySelectorAll('tags > tag')).map((tag) =>
+        el('span', { className: 'tag', textContent: tag.textContent.trim() })
+      )
+    );
 
-    const galleryHTML = Array.from(root.querySelectorAll('images > image'))
+    const metaBox = (label, value) =>
+      el(
+        'div',
+        { className: 'meta-box' },
+        el('span', { className: 'meta-label', textContent: label }),
+        el('span', { className: 'meta-value', textContent: value || '—' })
+      );
+
+    const hero = el(
+      'article',
+      { className: 'card detail-hero' },
+      el(
+        'div',
+        { className: 'detail-header-row' },
+        el(
+          'div',
+          null,
+          el('h1', { className: 'detail-title', textContent: titre }),
+          sousTitre ? el('p', { className: 'detail-subtitle', textContent: sousTitre }) : null
+        ),
+        el('span', { className: 'tag', textContent: typeLabel })
+      ),
+      tagsEl,
+      el(
+        'div',
+        { className: 'detail-meta-grid' },
+        metaBox(t('detail.year'), date),
+        metaBox(t('detail.role'), role),
+        metaBox(t('detail.status'), statut)
+      )
+    );
+
+    const stackCards = [
+      el(
+        'article',
+        { className: 'card' },
+        el('h2', { className: 'detail-block-title', textContent: t('detail.presentation') }),
+        el('p', { className: 'detail-text', textContent: description })
+      )
+    ];
+
+    if (objectif) {
+      stackCards.push(
+        el(
+          'article',
+          { className: 'card' },
+          el('h2', { className: 'detail-block-title', textContent: t('detail.objective') }),
+          el('p', { className: 'detail-text', textContent: objectif })
+        )
+      );
+    }
+
+    const features = Array.from(root.querySelectorAll('fonctionnalites > item'));
+    if (features.length) {
+      stackCards.push(
+        el(
+          'article',
+          { className: 'card' },
+          el('h2', { className: 'detail-block-title', textContent: t('detail.features') }),
+          el(
+            'ul',
+            { className: 'feature-list' },
+            features.map((item) => el('li', { textContent: item.textContent.trim() }))
+          )
+        )
+      );
+    }
+
+    const galleryNodes = Array.from(root.querySelectorAll('images > image'))
       .map((imgNode) => {
-        const src = esc(imgNode.textContent.trim());
-        const legende = esc(imgNode.getAttribute('legende') || 'Capture du projet');
-        return `
-          <figure class="gallery-item">
-            <img src="${src}" alt="${legende}" />
-            <div class="gallery-fallback" hidden>${legende}</div>
-            <figcaption class="gallery-caption">${legende}</figcaption>
-          </figure>
-        `;
+        const src = safeUrl(imgNode.textContent.trim(), 'media', '');
+        const legende = imgNode.getAttribute('legende') || 'Capture du projet';
+        if (!src) return null;
+
+        const fallback = el('div', { className: 'gallery-fallback', hidden: true, textContent: legende });
+        const img = el('img', { src, alt: legende });
+        const showFallback = () => {
+          img.hidden = true;
+          fallback.hidden = false;
+        };
+        img.addEventListener('error', showFallback);
+        img.addEventListener('load', () => {
+          if (img.naturalWidth === 0) showFallback();
+        });
+
+        return el(
+          'figure',
+          { className: 'gallery-item' },
+          img,
+          fallback,
+          el('figcaption', { className: 'gallery-caption', textContent: legende })
+        );
       })
-      .join('');
+      .filter(Boolean);
 
-    const demoHTML = demo
-      ? (type === 'mobile'
-          ? `
-            <article class="card" id="simulateur">
-              <h2 class="detail-block-title">${esc(t('detail.simMobile'))}</h2>
-              <div class="simulator-wrapper">
-                <div class="phone-frame">
-                  <div class="phone-notch"></div>
-                  <div class="phone-screen">
-                    <iframe src="${esc(demo)}" title="${titre}" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
-                  </div>
-                  <div class="phone-home-bar"></div>
-                </div>
-              </div>
-            </article>
-          `
-          : `
-            <article class="card" id="simulateur">
-              <h2 class="detail-block-title">${esc(t('detail.simWeb'))}</h2>
-              <div class="browser-frame">
-                <div class="browser-bar">
-                  <span class="browser-dot red"></span>
-                  <span class="browser-dot yellow"></span>
-                  <span class="browser-dot green"></span>
-                  <span class="browser-url">${esc(demo)}</span>
-                </div>
-                <div class="browser-screen">
-                  <iframe src="${esc(demo)}" title="${titre}" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
-                </div>
-              </div>
-            </article>
-          `)
-      : `
-        <article class="card" id="simulateur">
-          <h2 class="detail-block-title">${esc(t('detail.simWeb'))}</h2>
-          <div class="sim-placeholder">
-            <div class="sim-placeholder-icon">${PortfolioXML.icon('play')}</div>
-            <h3 class="sim-placeholder-title">${esc(t('detail.simSoonTitle'))}</h3>
-            <p class="sim-placeholder-desc">${esc(t('detail.simSoonDesc'))}</p>
-            <div class="sim-placeholder-path">
-              <span>${esc(t('detail.simSoonHint'))}</span>
-              <code>${esc(simPath)}</code>
-            </div>
-            ${live ? `<a class="btn-dark" style="width:auto;" href="${esc(live)}" target="_blank" rel="noopener noreferrer">${esc(t('detail.live'))}</a>` : ''}
-          </div>
-        </article>
-      `;
+    if (galleryNodes.length) {
+      stackCards.push(
+        el(
+          'article',
+          { className: 'card' },
+          el('h2', { className: 'detail-block-title', textContent: t('detail.gallery') }),
+          el('div', { className: 'gallery-grid' }, galleryNodes)
+        )
+      );
+    }
 
-    main.innerHTML = `
-      <section class="project-detail-view">
-        <div class="detail-topbar">
-          <a href="index.html#projets" class="btn-outline">${esc(t('detail.back'))}</a>
-          <div class="detail-actions">
-            <a class="btn-simulate" href="#simulateur">
-              ${PortfolioXML.icon('play')}
-              <span>${esc(t('detail.simulate'))}</span>
-            </a>
-            ${live ? `<a class="btn-dark" href="${esc(live)}" target="_blank" rel="noopener noreferrer">${esc(t('detail.live'))}</a>` : ''}
-            ${demo ? `<a class="btn-dark" href="${esc(demo)}" target="_blank" rel="noopener noreferrer">${esc(t('detail.demo'))}</a>` : ''}
-            ${github ? `<a class="btn-outline" href="${esc(github)}" target="_blank" rel="noopener noreferrer">${esc(t('detail.github'))}</a>` : ''}
-          </div>
-        </div>
+    let simCard;
+    if (demo) {
+      const iframe = el('iframe', {
+        src: demo,
+        title: titre,
+        sandbox: 'allow-scripts allow-forms'
+      });
+      if (type === 'mobile') {
+        simCard = el(
+          'article',
+          { className: 'card', id: 'simulateur' },
+          el('h2', { className: 'detail-block-title', textContent: t('detail.simMobile') }),
+          el(
+            'div',
+            { className: 'simulator-wrapper' },
+            el(
+              'div',
+              { className: 'phone-frame' },
+              el('div', { className: 'phone-notch' }),
+              el('div', { className: 'phone-screen' }, iframe),
+              el('div', { className: 'phone-home-bar' })
+            )
+          )
+        );
+      } else {
+        simCard = el(
+          'article',
+          { className: 'card', id: 'simulateur' },
+          el('h2', { className: 'detail-block-title', textContent: t('detail.simWeb') }),
+          el(
+            'div',
+            { className: 'browser-frame' },
+            el(
+              'div',
+              { className: 'browser-bar' },
+              el('span', { className: 'browser-dot red' }),
+              el('span', { className: 'browser-dot yellow' }),
+              el('span', { className: 'browser-dot green' }),
+              el('span', { className: 'browser-url', textContent: demo })
+            ),
+            el('div', { className: 'browser-screen' }, iframe)
+          )
+        );
+      }
+    } else {
+      simCard = el(
+        'article',
+        { className: 'card', id: 'simulateur' },
+        el('h2', { className: 'detail-block-title', textContent: t('detail.simWeb') }),
+        el(
+          'div',
+          { className: 'sim-placeholder' },
+          el('div', { className: 'sim-placeholder-icon' }, iconEl('play')),
+          el('h3', { className: 'sim-placeholder-title', textContent: t('detail.simSoonTitle') }),
+          el('p', { className: 'sim-placeholder-desc', textContent: t('detail.simSoonDesc') }),
+          el(
+            'div',
+            { className: 'sim-placeholder-path' },
+            el('span', { textContent: t('detail.simSoonHint') }),
+            el('code', { textContent: simPath })
+          ),
+          live
+            ? el('a', {
+                className: 'btn-dark',
+                style: { width: 'auto' },
+                href: live,
+                target: '_blank',
+                rel: 'noopener noreferrer',
+                textContent: t('detail.live')
+              })
+            : null
+        )
+      );
+    }
 
-        <article class="card detail-hero">
-          <div class="detail-header-row">
-            <div>
-              <h1 class="detail-title">${titre}</h1>
-              ${sousTitre ? `<p class="detail-subtitle">${sousTitre}</p>` : ''}
-            </div>
-            <span class="tag">${typeLabel}</span>
-          </div>
-          <div class="tags-list">${tagsHTML}</div>
-          <div class="detail-meta-grid">
-            <div class="meta-box">
-              <span class="meta-label">${esc(t('detail.year'))}</span>
-              <span class="meta-value">${date || '—'}</span>
-            </div>
-            <div class="meta-box">
-              <span class="meta-label">${esc(t('detail.role'))}</span>
-              <span class="meta-value">${role || '—'}</span>
-            </div>
-            <div class="meta-box">
-              <span class="meta-label">${esc(t('detail.status'))}</span>
-              <span class="meta-value">${statut || '—'}</span>
-            </div>
-          </div>
-        </article>
+    const bodyGrid = el(
+      'div',
+      { className: 'detail-body-grid' + ((type !== 'mobile' || !demo) ? ' web-layout' : '') },
+      el('div', { className: 'detail-stack-cards' }, stackCards),
+      simCard
+    );
 
-        <div class="detail-body-grid ${(type !== 'mobile' || !demo) ? 'web-layout' : ''}">
-          <div class="detail-stack-cards">
-            <article class="card">
-              <h2 class="detail-block-title">${esc(t('detail.presentation'))}</h2>
-              <p class="detail-text">${description}</p>
-            </article>
-
-            ${objectif ? `
-              <article class="card">
-                <h2 class="detail-block-title">${esc(t('detail.objective'))}</h2>
-                <p class="detail-text">${objectif}</p>
-              </article>
-            ` : ''}
-
-            ${featuresHTML ? `
-              <article class="card">
-                <h2 class="detail-block-title">${esc(t('detail.features'))}</h2>
-                <ul class="feature-list">${featuresHTML}</ul>
-              </article>
-            ` : ''}
-
-            ${galleryHTML ? `
-              <article class="card">
-                <h2 class="detail-block-title">${esc(t('detail.gallery'))}</h2>
-                <div class="gallery-grid">${galleryHTML}</div>
-              </article>
-            ` : ''}
-          </div>
-
-          ${demoHTML}
-        </div>
-      </section>
-    `;
+    main.replaceChildren(el('section', { className: 'project-detail-view' }, topbar, hero, bodyGrid));
 
     main.querySelectorAll('.gallery-item img').forEach((img) => {
-      const showFallback = () => {
+      if (img.complete && img.naturalWidth === 0) {
         img.hidden = true;
-        const fallback = img.nextElementSibling;
-        if (fallback) fallback.hidden = false;
-      };
-      img.addEventListener('error', showFallback);
-      img.addEventListener('load', () => {
-        if (img.naturalWidth === 0) showFallback();
-      });
-      if (img.complete && img.naturalWidth === 0) showFallback();
+        const fb = img.nextElementSibling;
+        if (fb) fb.hidden = false;
+      }
     });
 
     if (window.location.hash === '#simulateur') {

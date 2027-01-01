@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none';">
 <title>Sockets en C : simulation</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -52,9 +53,27 @@ let serveurActif = false, client = false, recu = null, reponse = null, generatio
 for (const nom of ["serveur","client"]){
   const d = document.createElement("div");
   d.className = "term";
-  d.innerHTML = `<div class="titre">Terminal ${nom}</div><div class="sortie"></div>
-    <form><span>$</span><input aria-label="Commande du terminal ${nom}" placeholder="./${nom}" autocomplete="off" spellcheck="false"></form>
-    <ol>${ETAPES[nom].map(e => `<li>${e}</li>`).join("")}</ol>`;
+  const titre = document.createElement("div");
+  titre.className = "titre";
+  titre.textContent = "Terminal " + nom;
+  const sortie = document.createElement("div");
+  sortie.className = "sortie";
+  const form = document.createElement("form");
+  const invite = document.createElement("span");
+  invite.textContent = "$";
+  const input = document.createElement("input");
+  input.setAttribute("aria-label", "Commande du terminal " + nom);
+  input.placeholder = "./" + nom;
+  input.autocomplete = "off";
+  input.spellcheck = false;
+  form.append(invite, input);
+  const ol = document.createElement("ol");
+  ETAPES[nom].forEach(e => {
+    const li = document.createElement("li");
+    li.textContent = e;
+    ol.append(li);
+  });
+  d.append(titre, sortie, form, ol);
   $("#duo").append(d);
   T[nom] = {sortie:d.querySelector(".sortie"), pas:[...d.querySelectorAll("li")]};
   d.querySelector("form").onsubmit = ev => {

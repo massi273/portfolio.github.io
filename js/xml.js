@@ -27,6 +27,45 @@ const PortfolioXML = (() => {
     return ICONS[name] || ICONS.info;
   }
 
+  function iconEl(name) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(icon(name), 'image/svg+xml');
+    return document.importNode(doc.documentElement, true);
+  }
+
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    if (attrs && typeof attrs === 'object') {
+      Object.entries(attrs).forEach(([key, val]) => {
+        if (val === undefined || val === null || val === false) return;
+        if (key === 'className') {
+          node.className = val;
+        } else if (key === 'textContent') {
+          node.textContent = val;
+        } else if (key === 'hidden') {
+          node.hidden = Boolean(val);
+        } else if (key === 'style' && typeof val === 'object') {
+          Object.assign(node.style, val);
+        } else if (key === 'dataset' && typeof val === 'object') {
+          Object.entries(val).forEach(([dk, dv]) => {
+            node.dataset[dk] = String(dv);
+          });
+        } else if (val === true) {
+          node.setAttribute(key, '');
+        } else {
+          node.setAttribute(key, String(val));
+        }
+      });
+    }
+    children.flat().forEach((child) => {
+      if (child === undefined || child === null || child === false) return;
+      node.appendChild(typeof child === 'string' || typeof child === 'number'
+        ? document.createTextNode(String(child))
+        : child);
+    });
+    return node;
+  }
+
   function escapeHTML(str = '') {
     return String(str)
       .replace(/&/g, '&amp;')
@@ -36,11 +75,46 @@ const PortfolioXML = (() => {
       .replace(/'/g, '&#039;');
   }
 
-  function safeUrl(raw = '', fallback = '#') {
+  function safeEmail(raw = '', fallback = '') {
     const val = String(raw || '').trim();
-    if (!val) return fallback;
-    if (/^(https?:|mailto:|#)/i.test(val)) return val;
-    if (/^(\.\/|\.\.\/|[a-z0-9_-]+\/|[a-z0-9_.-]+\.(html|pdf|png|jpe?g|webp|svg))/i.test(val) && !val.includes(':')) {
+    return /^[^\s@<>()[\]\\.,;:"']+@[^\s@<>()[\]\\.,;:"']+\.[^\s@<>()[\]\\.,;:"']{2,}$/.test(val)
+      ? val
+      : fallback;
+  }
+
+  function safeUrl(raw = '', mode = 'href', fallback = '#') {
+    if (mode !== 'href' && mode !== 'media' && mode !== 'iframe') {
+      fallback = mode;
+      mode = 'href';
+    }
+    const val = String(raw || '').trim();
+    if (!val || /[\x00-\x1f\x7f\\]/.test(val)) return fallback;
+
+    if (mode === 'iframe') {
+      if (val.includes('..')) return fallback;
+      return /^demos\/[a-zA-Z0-9_/-]+\.html$/i.test(val) ? val : fallback;
+    }
+
+    if (mode === 'href' && val === '#') return '#';
+    if (mode === 'href' && /^#[a-zA-Z0-9_-]+$/.test(val)) return val;
+    if (mode === 'href' && /^mailto:/i.test(val)) {
+      const addr = val.slice(7).split('?')[0];
+      return safeEmail(addr) ? val : fallback;
+    }
+
+    if (val.startsWith('//')) return fallback;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(val)) {
+      try {
+        const parsed = new URL(val);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return val;
+      } catch {
+        return fallback;
+      }
+      return fallback;
+    }
+
+    if (val.includes('..')) return fallback;
+    if (/^(?:\.\/)?[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_.-]+)*(?:\.(?:html|pdf|png|jpe?g|webp|svg|gif))?$/i.test(val)) {
       return val;
     }
     return fallback;
@@ -166,7 +240,6 @@ const PortfolioXML = (() => {
       'about.how': 'Fonctionnement',
       'about.cv': 'Ouvrir mon CV (PDF)',
       'about.explore': 'Explorer les projets',
-      'about.add': 'Ajouter un projet',
       'about.li1': 'Conçu et développé par',
       'about.li2': 'Toutes les données (profil, formations, expériences, compétences, projets, menu) sont séparées dans data/*.xml.',
       'about.li3': 'Les pages de détails (projet.html?id=...) intègrent un simulateur mobile ou web pour tester les démos en direct.',
@@ -283,7 +356,6 @@ const PortfolioXML = (() => {
       'about.how': 'How it works',
       'about.cv': 'Open my CV (PDF)',
       'about.explore': 'Explore projects',
-      'about.add': 'Add a project',
       'about.li1': 'Designed and built by',
       'about.li2': 'All data (profile, education, experience, skills, projects, menu) lives in data/*.xml.',
       'about.li3': 'Detail pages (projet.html?id=...) embed a phone or browser simulator for live demos.',
@@ -400,7 +472,6 @@ const PortfolioXML = (() => {
       'about.how': 'Funcionamiento',
       'about.cv': 'Abrir mi CV (PDF)',
       'about.explore': 'Explorar proyectos',
-      'about.add': 'Añadir un proyecto',
       'about.li1': 'Diseñado y desarrollado por',
       'about.li2': 'Todos los datos se almacenan por separado en data/*.xml.',
       'about.li3': 'Las páginas de detalles incluyen un simulador móvil o web.',
@@ -517,7 +588,6 @@ const PortfolioXML = (() => {
       'about.how': 'Funktionsweise',
       'about.cv': 'Lebenslauf öffnen (PDF)',
       'about.explore': 'Projekte ansehen',
-      'about.add': 'Projekt hinzufügen',
       'about.li1': 'Entworfen und entwickelt von',
       'about.li2': 'Alle Daten liegen getrennt in data/*.xml.',
       'about.li3': 'Detailseiten enthalten einen Smartphone- oder Browser-Simulator.',
@@ -634,7 +704,6 @@ const PortfolioXML = (() => {
       'about.how': 'Come funziona',
       'about.cv': 'Apri il mio CV (PDF)',
       'about.explore': 'Esplora i progetti',
-      'about.add': 'Aggiungi un progetto',
       'about.li1': 'Progettato e sviluppato da',
       'about.li2': 'Tutti i dati sono separati in data/*.xml.',
       'about.li3': 'Le pagine di dettaglio integrano un simulatore mobile o web.',
@@ -751,7 +820,6 @@ const PortfolioXML = (() => {
       'about.how': 'كيف يعمل',
       'about.cv': 'فتح السيرة الذاتية (PDF)',
       'about.explore': 'تصفح المشاريع',
-      'about.add': 'إضافة مشروع',
       'about.li1': 'صُمّم وطُوّر بواسطة',
       'about.li2': 'جميع البيانات مفصولة في ملفات data/*.xml.',
       'about.li3': 'صفحات التفاصيل تتضمن محاكياً للهاتف أو المتصفح.',
@@ -894,8 +962,8 @@ const PortfolioXML = (() => {
     const bottomList = document.getElementById('navBottom');
     if (!topList || !bottomList) return;
 
-    topList.innerHTML = '';
-    bottomList.innerHTML = '';
+    topList.replaceChildren();
+    bottomList.replaceChildren();
 
     const nodes = Array.from(sectionsDoc.querySelectorAll('section'));
     nodes.forEach((node) => {
@@ -904,47 +972,64 @@ const PortfolioXML = (() => {
       const position = node.getAttribute('position') || 'haut';
       const label = t(`nav.${id}`, node.textContent.trim());
 
-      const li = document.createElement('li');
-      li.className = 'nav-item';
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'nav-link' + (id === activeId ? ' active' : '');
-      btn.dataset.section = id;
-      btn.innerHTML = `
-        <span class="nav-icon">${icon(iconName)}</span>
-        <span class="nav-label">${escapeHTML(label)}</span>
-      `;
+      const btn = el(
+        'button',
+        {
+          type: 'button',
+          className: 'nav-link' + (id === activeId ? ' active' : ''),
+          dataset: { section: id }
+        },
+        el('span', { className: 'nav-icon' }, iconEl(iconName)),
+        el('span', { className: 'nav-label', textContent: label })
+      );
       btn.addEventListener('click', () => onNavigate(id));
 
-      li.appendChild(btn);
+      const li = el('li', { className: 'nav-item' }, btn);
       (position === 'bas' ? bottomList : topList).appendChild(li);
     });
   }
 
   function renderLoadError(container, error) {
-    container.innerHTML = `
-      <section class="section-view">
-        <div class="card">
-          <h2 class="section-title" style="margin-bottom:10px;">Impossible de lire les fichiers XML</h2>
-          <p class="detail-text" style="margin-bottom:12px;">${escapeHTML(error.message)}</p>
-          <p class="setting-desc">
-            Astuce : les navigateurs bloquent <code>fetch()</code> sur <code>file://</code>.
-            Lance un serveur local dans le dossier du projet, par exemple :
-          </p>
-          <pre class="about-code" style="margin-top:12px;">python -m http.server 8000
-# puis ouvre http://localhost:8000</pre>
-        </div>
-      </section>
-    `;
+    const card = el(
+      'div',
+      { className: 'card' },
+      el('h2', {
+        className: 'section-title',
+        style: { marginBottom: '10px' },
+        textContent: 'Impossible de lire les fichiers XML'
+      }),
+      el('p', {
+        className: 'detail-text',
+        style: { marginBottom: '12px' },
+        textContent: error && error.message ? error.message : 'Erreur de chargement'
+      }),
+      el(
+        'p',
+        { className: 'setting-desc' },
+        'Astuce : les navigateurs bloquent ',
+        el('code', { textContent: 'fetch()' }),
+        ' sur ',
+        el('code', { textContent: 'file://' }),
+        '. Lance un serveur local dans le dossier du projet, par exemple :'
+      ),
+      el('pre', {
+        className: 'about-code',
+        style: { marginTop: '12px' },
+        textContent: 'python -m http.server 8000\n# puis ouvre http://localhost:8000'
+      })
+    );
+    container.replaceChildren(el('section', { className: 'section-view' }, card));
   }
 
   applyPrefs(loadPrefs());
 
   return {
     icon,
+    iconEl,
+    el,
     escapeHTML,
     safeUrl,
+    safeEmail,
     text,
     LANGUAGES,
     t,
