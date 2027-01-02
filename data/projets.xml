@@ -67,6 +67,19 @@
       <tag>IPC</tag>
     </tags>
   </projet>
+  <projet id="snake-online">
+    <titre>Snake Online — Jeu web multijoueur</titre>
+    <type>web</type>
+    <date>11/2026</date>
+    <resume>Développement d'un jeu web Snake multijoueur en ligne avec simulation jouable intégrée.</resume>
+    <fichier>data/projets/snake-online.xml</fichier>
+    <tags>
+      <tag>HTML</tag>
+      <tag>CSS</tag>
+      <tag>JavaScript</tag>
+      <tag>Multijoueur</tag>
+    </tags>
+  </projet>
   <projet id="sockets-ipc">
     <titre>Sockets-ipc</titre>
     <type>systeme</type>

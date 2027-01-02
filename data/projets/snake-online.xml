@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projet id="snake-online">
+  <titre>Snake Online — Jeu web multijoueur</titre>
+  <sousTitre>Développement d'un jeu Snake multijoueur en ligne</sousTitre>
+  <type>web</type>
+  <date>Novembre 2026</date>
+  <role>Développement Web</role>
+  <statut>Terminé — Simulation jouable intégrée</statut>
+  <description>Développement d'un jeu web multijoueur Snake en ligne. Le projet revisite le classique Snake avec des affrontements en temps réel entre joueurs, un suivi des scores et une prise en main rapide depuis le navigateur.</description>
+  <objectif>Concevoir une expérience de jeu fluide et réactive dans le navigateur, permettant d'affronter d'autres joueurs en temps réel.</objectif>
+  <demo>demos/snake-online/index.html</demo>
+  <tags>
+    <tag>HTML</tag>
+    <tag>CSS</tag>
+    <tag>JavaScript</tag>
+    <tag>Multijoueur</tag>
+  </tags>
+  <fonctionnalites>
+    <item>Arène de jeu fluide jouable au clavier (Flèches / ZQSD) et au tactile</item>
+    <item>Affrontement multijoueur avec score en direct et détection de collisions</item>
+    <item>Simulation intégrée : mode vs Bot IA simulé ou mode 2 joueurs en local</item>
+    <item>Redémarrage instantané et affichage du gagnant en fin de partie</item>
+  </fonctionnalites>
+</projet>
