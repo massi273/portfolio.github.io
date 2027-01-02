@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none';">
+<title>DSP Tizi-Ouzou : simulation</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f4f8f7;color:#122426;font:14px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+.banner{background:#0e5a52;color:#e9fbf8;font-size:11.5px;text-align:center;padding:5px 12px;font-weight:600}
+header{background:#ffffff;border-bottom:2px solid #0e7c71;padding:12px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px}
+.emblem{width:38px;height:38px;border-radius:10px;background:#0e7c71;color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px;flex-shrink:0}
+.brand-txt b{display:block;font-size:14px;color:#0b3e39}
+.brand-txt small{display:block;font-size:11.5px;color:#4f6b68}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{font:inherit;font-size:12.5px;font-weight:600;border:1px solid #cce0dd;background:#f4f8f7;color:#0f4540;padding:6px 12px;border-radius:8px;cursor:pointer}
+nav button:hover{border-color:#0e7c71}
+nav button.active{background:#0e7c71;border-color:#0e7c71;color:#fff}
+main{max-width:920px;width:100%;margin:0 auto;padding:18px 16px;flex:1}
+.hero{background:linear-gradient(135deg,#0e7c71 0%,#0b4f4a 100%);color:#fff;border-radius:14px;padding:24px 20px;margin-bottom:16px}
+.hero h1{font-size:1.35rem;margin-bottom:6px}
+.hero p{font-size:.9rem;color:#d6f3ef;max-width:600px}
+.hero-cta{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:12.5px;font-weight:700;padding:8px 14px;border-radius:8px;border:0;cursor:pointer;background:#fff;color:#0b4f4a}
+.btn-alt{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:#fff;border:1px solid #d7e5e3;border-radius:12px;padding:14px}
+.card h3{font-size:.95rem;color:#0b3e39;margin-bottom:4px}
+.card p{font-size:.84rem;color:#4a6360}
+.tag{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#e6f4f2;color:#0e6d63}
+.kpi{text-align:center}
+.kpi b{display:block;font-size:1.4rem;color:#0e7c71}
+.kpi span{font-size:12px;color:#4f6b68}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+input,select,textarea{font:inherit;font-size:13px;border:1px solid #c2d6d3;border-radius:8px;padding:8px 10px;background:#fff;color:#122426}
+input[type="search"]{flex:1;min-width:180px}
+.form-stack{display:flex;flex-direction:column;gap:10px}
+.form-stack label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:#274441}
+.status{margin-top:10px;padding:10px 12px;border-radius:8px;background:#e6f7f3;border:1px solid #0e7c71;color:#0b4f4a;font-size:12.5px;font-weight:600}
+footer{background:#0b3e39;color:#cbe5e2;text-align:center;font-size:11.5px;padding:12px 16px;margin-top:16px}
+@media (max-width:720px){
+  .grid{grid-template-columns:1fr}
+  .grid-2{grid-template-columns:1fr}
+  .hero h1{font-size:1.15rem}
+}
+</style>
+</head>
+<body>
+<div class="banner">SIMULATION DE DÉMONSTRATION — Données fictives représentatives de la refonte réalisée en stage</div>
+<header>
+  <div class="brand">
+    <div class="emblem" aria-hidden="true">+</div>
+    <div class="brand-txt">
+      <b>Direction de la Santé et de la Population</b>
+      <small>Wilaya de Tizi-Ouzou — Portail vitrine (Simulation)</small>
+    </div>
+  </div>
+  <nav id="nav" aria-label="Rubriques DSP"></nav>
+</header>
+<main id="vue"></main>
+<footer>Simulation interactive — Refonte du site web de la DSP (Stage Été 2026)</footer>
+
+<script>
+(() => {
+  const el = (tag, attrs, ...children) => {
+    const n = document.createElement(tag);
+    if (attrs) {
+      Object.entries(attrs).forEach(([k, v]) => {
+        if (v === undefined || v === null || v === false) return;
+        if (k === "className") n.className = v;
+        else if (k === "textContent") n.textContent = v;
+        else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2), v);
+        else n.setAttribute(k, String(v));
+      });
+    }
+    children.flat().forEach((c) => {
+      if (c === undefined || c === null || c === false) return;
+      n.append(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return n;
+  };
+
+  const TABS = [
+    ["accueil", "Accueil"],
+    ["services", "Services"],
+    ["actualites", "Actualités"],
+    ["contact", "Contact"]
+  ];
+
+  const SERVICES = [
+    { nom: "Prévention & Vaccination", cat: "Prévention", desc: "Calendrier vaccinal, campagnes de sensibilisation et suivi épidémiologique (exemple)." },
+    { nom: "Structures de Santé", cat: "Établissements", desc: "Présentation organisée des hôpitaux, EPSP et polycliniques de la wilaya (exemple)." },
+    { nom: "Pharmacie & Médicaments", cat: "Réglementation", desc: "Orientation et informations réglementaires liées à la distribution pharmaceutique (exemple)." },
+    { nom: "Hygiène & Environnement", cat: "Prévention", desc: "Contrôles sanitaires, alertes et recommandations au public (exemple)." },
+    { nom: "Ressources Humaines", cat: "Administration", desc: "Notes de service, concours et informations destinées au personnel de santé (exemple)." },
+    { nom: "Systèmes d'Information", cat: "Support IT", desc: "Centralisation des demandes internes et suivi via le gestionnaire de tickets (exemple)." }
+  ];
+
+  const NEWS = [
+    { titre: "Campagne de prévention saisonnière", date: "Juin 2026 (fictif)", tag: "Prévention", desc: "Publication de guides pratiques et calendrier des journées d'information." },
+    { titre: "Modernisation du portail web", date: "Juillet 2026 (fictif)", tag: "Numérique", desc: "Nouvelle architecture claire et responsive pour faciliter l'accès à l'information." },
+    { titre: "Numérisation du suivi interne", date: "Juillet 2026 (fictif)", tag: "Support IT", desc: "Mise en place d'un outil de gestion de tickets pour accélérer le traitement des demandes." }
+  ];
+
+  let activeTab = "accueil";
+  let serviceQuery = "";
+  let serviceCat = "Tous";
+  let sentMsg = "";
+
+  const navEl = document.getElementById("nav");
+  const vueEl = document.getElementById("vue");
+
+  function renderNav() {
+    navEl.replaceChildren(
+      ...TABS.map(([id, label]) =>
+        el("button", {
+          type: "button",
+          className: activeTab === id ? "active" : "",
+          textContent: label,
+          onclick: () => {
+            activeTab = id;
+            sentMsg = "";
+            render();
+          }
+        })
+      )
+    );
+  }
+
+  function renderAccueil() {
+    const hero = el(
+      "section",
+      { className: "hero" },
+      el("h1", { textContent: "Portail d'information sanitaire — Tizi-Ouzou" }),
+      el("p", { textContent: "Version simulée illustrant la refonte ergonomique réalisée durant mon stage : navigation simplifiée, contenu structuré et adaptation mobile." }),
+      el(
+        "div",
+        { className: "hero-cta" },
+        el("button", { type: "button", className: "btn", textContent: "Explorer les services", onclick: () => { activeTab = "services"; render(); } }),
+        el("button", { type: "button", className: "btn btn-alt", textContent: "Dernières actualités", onclick: () => { activeTab = "actualites"; render(); } })
+      )
+    );
+
+    const kpis = el(
+      "div",
+      { className: "grid" },
+      el("div", { className: "card kpi" }, el("b", { textContent: String(SERVICES.length) }), el("span", { textContent: "Pôles & services présentés" })),
+      el("div", { className: "card kpi" }, el("b", { textContent: "100%" }), el("span", { textContent: "Interface responsive" })),
+      el("div", { className: "card kpi" }, el("b", { textContent: String(NEWS.length) }), el("span", { textContent: "Actualités d'exemple" }))
+    );
+
+    const highlights = el(
+      "section",
+      { className: "grid-2", style: "margin-top:14px" },
+      el("div", { className: "card" }, el("h3", { textContent: "Objectif de la refonte" }), el("p", { textContent: "Rendre l'information plus lisible pour les usagers grâce à une hiérarchie visuelle claire et un accès rapide par rubrique." })),
+      el("div", { className: "card" }, el("h3", { textContent: "Lien avec le gestionnaire de tickets" }), el("p", { textContent: "Le portail public s'articule avec l'outil interne de tickets développé pendant le même stage pour fluidifier les demandes." }))
+    );
+
+    vueEl.replaceChildren(hero, kpis, highlights);
+  }
+
+  function renderServices() {
+    const cats = ["Tous", ...new Set(SERVICES.map((s) => s.cat))];
+    const q = serviceQuery.trim().toLowerCase();
+    const list = SERVICES.filter((s) =>
+      (serviceCat === "Tous" || s.cat === serviceCat) &&
+      (!q || s.nom.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q))
+    );
+
+    const search = el("input", {
+      type: "search",
+      value: serviceQuery,
+      placeholder: "Rechercher un service…",
+      "aria-label": "Rechercher un service",
+      oninput: (e) => {
+        serviceQuery = e.target.value;
+        renderServicesList();
+      }
+    });
+
+    const select = el(
+      "select",
+      {
+        "aria-label": "Filtrer par catégorie",
+        onchange: (e) => {
+          serviceCat = e.target.value;
+          renderServicesList();
+        }
+      },
+      ...cats.map((c) => el("option", { value: c, textContent: c, ...(c === serviceCat ? { selected: "selected" } : {}) }))
+    );
+
+    const listBox = el("div", { className: "grid-2", id: "svcGrid" });
+
+    function renderServicesList() {
+      const ql = serviceQuery.trim().toLowerCase();
+      const filtered = SERVICES.filter((s) =>
+        (serviceCat === "Tous" || s.cat === serviceCat) &&
+        (!ql || s.nom.toLowerCase().includes(ql) || s.desc.toLowerCase().includes(ql))
+      );
+      if (!filtered.length) {
+        listBox.replaceChildren(el("div", { className: "card" }, el("p", { textContent: "Aucun service ne correspond à votre recherche." })));
+        return;
+      }
+      listBox.replaceChildren(
+        ...filtered.map((s) =>
+          el(
+            "article",
+            { className: "card" },
+            el("h3", { textContent: s.nom }),
+            el("p", { textContent: s.desc }),
+            el("span", { className: "tag", textContent: s.cat })
+          )
+        )
+      );
+    }
+
+    vueEl.replaceChildren(el("div", { className: "toolbar" }, search, select), listBox);
+    renderServicesList();
+  }
+
+  function renderActualites() {
+    vueEl.replaceChildren(
+      el(
+        "div",
+        { className: "grid" },
+        ...NEWS.map((n) =>
+          el(
+            "article",
+            { className: "card" },
+            el("h3", { textContent: n.titre }),
+            el("p", { textContent: n.desc }),
+            el("span", { className: "tag", textContent: `${n.tag} · ${n.date}` })
+          )
+        )
+      )
+    );
+  }
+
+  function renderContact() {
+    const form = el(
+      "form",
+      {
+        className: "card form-stack",
+        onsubmit: (e) => {
+          e.preventDefault();
+          const nom = form.elements.nom.value.trim();
+          const objet = form.elements.objet.value.trim();
+          if (!nom || !objet) return;
+          sentMsg = `Demande simulée enregistrée pour « ${nom} » — Objet : ${objet} (aucun envoi réel).`;
+          form.reset();
+          renderContact();
+        }
+      },
+      el("h3", { textContent: "Formulaire de contact (simulé)" }),
+      el("label", null, "Nom complet", el("input", { type: "text", name: "nom", required: "required", placeholder: "Votre nom" })),
+      el("label", null, "Objet", el("input", { type: "text", name: "objet", required: "required", placeholder: "Demande d'information" })),
+      el("label", null, "Message", el("textarea", { name: "msg", rows: "3", placeholder: "Écrivez votre message de démonstration…" })),
+      el("button", { type: "submit", className: "btn", style: "background:#0e7c71;color:#fff;align-self:flex-start", textContent: "Envoyer la demande" }),
+      sentMsg ? el("div", { className: "status", role: "status", textContent: sentMsg }) : null
+    );
+
+    vueEl.replaceChildren(form);
+  }
+
+  function render() {
+    renderNav();
+    if (activeTab === "accueil") renderAccueil();
+    else if (activeTab === "services") renderServices();
+    else if (activeTab === "actualites") renderActualites();
+    else renderContact();
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

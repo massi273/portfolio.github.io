@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projet id="gestion-tickets-dsp">
+  <titre>Gestionnaire de tickets — DSP</titre>
+  <sousTitre>Système de gestion et de suivi des demandes internes</sousTitre>
+  <type>web</type>
+  <date>Été 2026</date>
+  <role>Stage — Conception, Front-end, Back-end &amp; Base de données</role>
+  <statut>Réalisé en stage — Simulation intégrée</statut>
+  <description>Conception et développement d'une application de gestion de tickets réalisée lors de mon stage à la Direction de la Santé et de la Population (DSP) de Tizi-Ouzou. Le système permet de centraliser les demandes, suivre leur état d'avancement et améliorer le traitement des informations.</description>
+  <objectif>Remplacer le suivi dispersé des demandes par une interface unifiée avec base de données, statuts clairs et priorités.</objectif>
+  <demo>demos/gestion-tickets-dsp/index.html</demo>
+  <tags>
+    <tag>Front-end</tag>
+    <tag>Back-end</tag>
+    <tag>Base de données</tag>
+    <tag>Stage DSP</tag>
+  </tags>
+  <fonctionnalites>
+    <item>Création de tickets avec objet, service concerné, priorité et description</item>
+    <item>Suivi des statuts : Ouvert, En cours et Résolu</item>
+    <item>Tableau de bord avec compteurs dynamiques et filtres multicritères</item>
+    <item>Conception et intégration de la base de données pour la traçabilité des demandes</item>
+  </fonctionnalites>
+</projet>

@@ -26,6 +26,32 @@
       <tag>Dart</tag>
     </tags>
   </projet>
+  <projet id="site-dsp">
+    <titre>Site web de la DSP — Tizi-Ouzou</titre>
+    <type>web</type>
+    <date>Été 2026</date>
+    <resume>Refonte du site web vitrine de la Direction de la Santé et de la Population (DSP) de Tizi-Ouzou réalisée en stage.</resume>
+    <fichier>data/projets/site-dsp.xml</fichier>
+    <tags>
+      <tag>HTML</tag>
+      <tag>CSS</tag>
+      <tag>JavaScript</tag>
+      <tag>Stage DSP</tag>
+    </tags>
+  </projet>
+  <projet id="gestion-tickets-dsp">
+    <titre>Gestionnaire de tickets — DSP</titre>
+    <type>web</type>
+    <date>Été 2026</date>
+    <resume>Système de gestion de tickets (frontend, backend et base de données) développé en stage à la DSP de Tizi-Ouzou.</resume>
+    <fichier>data/projets/gestion-tickets-dsp.xml</fichier>
+    <tags>
+      <tag>Front-end</tag>
+      <tag>Back-end</tag>
+      <tag>Base de données</tag>
+      <tag>Stage DSP</tag>
+    </tags>
+  </projet>
   <projet id="gest-equip">
     <titre>Gestionnaire d'équipement Informatique</titre>
     <type>desktop</type>

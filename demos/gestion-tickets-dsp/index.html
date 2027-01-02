@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none';">
+<title>Gestionnaire de tickets DSP : simulation</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f3f6f8;color:#122026;font:13.5px/1.45 system-ui,-apple-system,Segoe UI,Arial,sans-serif;min-height:100vh}
+.banner{background:#142129;color:#28c2bc;font-size:11.5px;text-align:center;padding:5px 12px;font-weight:700}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+header h1{font-size:1.15rem;color:#142129}
+header small{display:block;font-size:.78rem;color:#526670}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1.5px solid #d5e0e5;border-radius:10px;padding:10px 12px}
+.kpi span{display:block;font-size:11.5px;color:#526670;font-weight:600}
+.kpi b{font-size:1.35rem;color:#142129}
+.kpi.open b{color:#d97706}
+.kpi.progress b{color:#2563eb}
+.kpi.done b{color:#059669}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start}
+.panel{background:#fff;border:1.5px solid #d5e0e5;border-radius:12px;padding:14px}
+.panel h2{font-size:.95rem;margin-bottom:10px;color:#142129}
+form{display:flex;flex-direction:column;gap:9px}
+label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:#354a54}
+input,select,textarea{font:inherit;font-size:13px;border:1px solid #c5d3da;border-radius:7px;padding:7px 9px;background:#fff;color:#122026}
+.btn{font:inherit;font-size:12.5px;font-weight:700;padding:8px 12px;border-radius:7px;border:0;background:#142129;color:#28c2bc;cursor:pointer}
+.btn:hover{background:#1c313d}
+.btn-sm{padding:4px 8px;font-size:11.5px;border-radius:6px;border:1px solid #cbd7dd;background:#f8fafb;color:#1f333d;cursor:pointer;font-weight:600}
+.btn-sm:hover{border-color:#142129}
+.btn-del:hover{border-color:#dc2626;color:#dc2626;background:#fef2f2}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filters input{flex:1;min-width:160px}
+.list{display:flex;flex-direction:column;gap:10px}
+.ticket{border:1.5px solid #dbe5ea;border-radius:10px;padding:12px;background:#fafcfd;display:flex;flex-direction:column;gap:8px}
+.t-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.t-title{font-weight:700;font-size:.92rem;color:#142129}
+.t-id{font:11.5px ui-monospace,Consolas,monospace;color:#5e737d}
+.t-desc{font-size:.82rem;color:#41555e}
+.t-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
+.p-ouvert{background:#fef3c7;color:#92400e}
+.p-encours{background:#dbeafe;color:#1e40af}
+.p-resolu{background:#d1fae5;color:#065f46}
+.prio-Haute,.prio-Urgente{background:#fee2e2;color:#991b1b}
+.prio-Normale{background:#e5e7eb;color:#374151}
+.prio-Basse{background:#e0f2fe;color:#075985}
+.svc{background:#eef4f6;color:#334852}
+.t-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.toast{margin-top:8px;font-size:12px;font-weight:600;color:#059669;min-height:18px}
+@media (max-width:800px){
+  .layout{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="banner">SIMULATION INTERACTIVE — Données fictives de démonstration (aucune donnée réelle)</div>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Gestionnaire de tickets — DSP Tizi-Ouzou</h1>
+      <small>Suivi centralisé des demandes et incidents internes (Stage Été 2026)</small>
+    </div>
+    <button type="button" class="btn-sm" id="resetBtn">Réinitialiser la démo</button>
+  </header>
+
+  <section class="kpis" id="kpis" aria-label="Indicateurs"></section>
+
+  <div class="layout">
+    <section class="panel">
+      <h2>Nouveau ticket</h2>
+      <form id="ticketForm">
+        <label>Objet<input type="text" name="titre" maxlength="70" required placeholder="Ex. Problème imprimante accueil"></label>
+        <label>Service
+          <select name="service">
+            <option>Accueil</option>
+            <option>Administration</option>
+            <option>Systèmes d'Information</option>
+            <option>Ressources Humaines</option>
+            <option>Prévention</option>
+          </select>
+        </label>
+        <label>Priorité
+          <select name="priorite">
+            <option>Basse</option>
+            <option selected>Normale</option>
+            <option>Haute</option>
+            <option>Urgente</option>
+          </select>
+        </label>
+        <label>Description<textarea name="desc" rows="3" maxlength="220" required placeholder="Décrivez brièvement la demande…"></textarea></label>
+        <button type="submit" class="btn">+ Créer le ticket</button>
+      </form>
+      <div class="toast" id="toast" role="status"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Tickets enregistrés</h2>
+      <div class="filters">
+        <input type="search" id="searchInput" placeholder="Rechercher un ticket…" aria-label="Rechercher un ticket">
+        <select id="statusFilter" aria-label="Filtrer par statut">
+          <option value="Tous">Tous les statuts</option>
+          <option value="Ouvert">Ouvert</option>
+          <option value="En cours">En cours</option>
+          <option value="Résolu">Résolu</option>
+        </select>
+      </div>
+      <div class="list" id="ticketList"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+  const el = (tag, attrs, ...children) => {
+    const n = document.createElement(tag);
+    if (attrs) {
+      Object.entries(attrs).forEach(([k, v]) => {
+        if (v === undefined || v === null || v === false) return;
+        if (k === "className") n.className = v;
+        else if (k === "textContent") n.textContent = v;
+        else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2), v);
+        else n.setAttribute(k, String(v));
+      });
+    }
+    children.flat().forEach((c) => {
+      if (c === undefined || c === null || c === false) return;
+      n.append(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return n;
+  };
+
+  const INITIAL = [
+    { id: 101, titre: "Accès réseau bureau 12", service: "Administration", priorite: "Haute", statut: "Ouvert", desc: "Impossible d'accéder à l'intranet interne depuis le poste du secrétariat." },
+    { id: 102, titre: "Mise à jour contenu page Prévention", service: "Prévention", priorite: "Normale", statut: "En cours", desc: "Ajout d'un nouvel article d'information sur le portail web DSP." },
+    { id: 103, titre: "Réinstallation pilote imprimante", service: "Accueil", priorite: "Basse", statut: "Résolu", desc: "Pilote mis à jour et test d'impression validé." }
+  ];
+
+  const STATUSES = ["Ouvert", "En cours", "Résolu"];
+  const STATUS_CLASS = { "Ouvert": "p-ouvert", "En cours": "p-encours", "Résolu": "p-resolu" };
+
+  let tickets = [];
+  let nextId = 104;
+
+  const kpisEl = document.getElementById("kpis");
+  const listEl = document.getElementById("ticketList");
+  const form = document.getElementById("ticketForm");
+  const searchInput = document.getElementById("searchInput");
+  const statusFilter = document.getElementById("statusFilter");
+  const toastEl = document.getElementById("toast");
+
+  function resetData() {
+    tickets = INITIAL.map((t) => ({ ...t }));
+    nextId = 104;
+    searchInput.value = "";
+    statusFilter.value = "Tous";
+    render();
+  }
+
+  function flash(msg) {
+    toastEl.textContent = msg;
+    setTimeout(() => {
+      if (toastEl.textContent === msg) toastEl.textContent = "";
+    }, 2400);
+  }
+
+  function renderKpis() {
+    const total = tickets.length;
+    const open = tickets.filter((t) => t.statut === "Ouvert").length;
+    const prog = tickets.filter((t) => t.statut === "En cours").length;
+    const done = tickets.filter((t) => t.statut === "Résolu").length;
+
+    kpisEl.replaceChildren(
+      el("div", { className: "kpi" }, el("span", { textContent: "Total" }), el("b", { textContent: String(total) })),
+      el("div", { className: "kpi open" }, el("span", { textContent: "Ouverts" }), el("b", { textContent: String(open) })),
+      el("div", { className: "kpi progress" }, el("span", { textContent: "En cours" }), el("b", { textContent: String(prog) })),
+      el("div", { className: "kpi done" }, el("span", { textContent: "Résolus" }), el("b", { textContent: String(done) }))
+    );
+  }
+
+  function renderList() {
+    const q = searchInput.value.trim().toLowerCase();
+    const st = statusFilter.value;
+    const filtered = tickets.filter((t) =>
+      (st === "Tous" || t.statut === st) &&
+      (!q || t.titre.toLowerCase().includes(q) || t.service.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q))
+    );
+
+    if (!filtered.length) {
+      listEl.replaceChildren(el("div", { className: "ticket" }, el("p", { className: "t-desc", textContent: "Aucun ticket trouvé." })));
+      return;
+    }
+
+    listEl.replaceChildren(
+      ...filtered.map((t) => {
+        const statusSelect = el(
+          "select",
+          {
+            "aria-label": `Statut du ticket ${t.id}`,
+            onchange: (e) => {
+              t.statut = e.target.value;
+              render();
+              flash(`Ticket #${t.id} → ${t.statut}`);
+            }
+          },
+          ...STATUSES.map((s) => el("option", { value: s, textContent: s, ...(s === t.statut ? { selected: "selected" } : {}) }))
+        );
+
+        const delBtn = el("button", {
+          type: "button",
+          className: "btn-sm btn-del",
+          textContent: "Supprimer",
+          onclick: () => {
+            tickets = tickets.filter((x) => x.id !== t.id);
+            render();
+            flash(`Ticket #${t.id} supprimé.`);
+          }
+        });
+
+        return el(
+          "article",
+          { className: "ticket" },
+          el(
+            "div",
+            { className: "t-top" },
+            el("span", { className: "t-title", textContent: t.titre }),
+            el("span", { className: "t-id", textContent: `#TK-${t.id}` })
+          ),
+          el("p", { className: "t-desc", textContent: t.desc }),
+          el(
+            "div",
+            { className: "t-meta" },
+            el("span", { className: `pill ${STATUS_CLASS[t.statut] || "p-ouvert"}`, textContent: t.statut }),
+            el("span", { className: `pill prio-${t.priorite}`, textContent: `Priorité : ${t.priorite}` }),
+            el("span", { className: "pill svc", textContent: t.service })
+          ),
+          el("div", { className: "t-actions" }, statusSelect, delBtn)
+        );
+      })
+    );
+  }
+
+  function render() {
+    renderKpis();
+    renderList();
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const titre = String(data.get("titre") || "").trim();
+    const desc = String(data.get("desc") || "").trim();
+    if (!titre || !desc) return;
+    tickets.unshift({
+      id: nextId++,
+      titre,
+      service: String(data.get("service") || "Accueil"),
+      priorite: String(data.get("priorite") || "Normale"),
+      statut: "Ouvert",
+      desc
+    });
+    form.reset();
+    render();
+    flash(`Ticket #TK-${nextId - 1} créé.`);
+  });
+
+  searchInput.addEventListener("input", renderList);
+  statusFilter.addEventListener("change", renderList);
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    resetData();
+    flash("Démo réinitialisée.");
+  });
+
+  resetData();
+})();
+</script>
+</body>
+</html>

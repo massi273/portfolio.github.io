@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projet id="site-dsp">
+  <titre>Site web de la DSP — Tizi-Ouzou</titre>
+  <sousTitre>Refonte du site vitrine de la Direction de la Santé et de la Population</sousTitre>
+  <type>web</type>
+  <date>Été 2026</date>
+  <role>Stage — Concepteur &amp; développeur web (Front-end &amp; Back-end)</role>
+  <statut>Réalisé en stage — Simulation intégrée</statut>
+  <description>Refonte complète du site web vitrine de la Direction de la Santé et de la Population (DSP) de Tizi-Ouzou réalisée durant mon stage. L'objectif était de moderniser l'interface, clarifier l'accès aux informations publiques et structurer la présentation des services et établissements de santé.</description>
+  <objectif>Améliorer l'accessibilité, la lisibilité et l'organisation des informations destinées aux citoyens et aux professionnels de santé.</objectif>
+  <demo>demos/site-dsp/index.html</demo>
+  <tags>
+    <tag>HTML</tag>
+    <tag>CSS</tag>
+    <tag>JavaScript</tag>
+    <tag>Stage DSP</tag>
+  </tags>
+  <fonctionnalites>
+    <item>Refonte ergonomique et responsive du site vitrine institutionnel</item>
+    <item>Navigation claire par rubriques : Accueil, Services, Actualités, Contact</item>
+    <item>Recherche et filtrage rapide des services et structures présentés</item>
+    <item>Développement front-end et intégration avec le back-end et la base de données</item>
+  </fonctionnalites>
+</projet>
