@@ -6,274 +6,320 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none';">
 <title>DSP Tizi-Ouzou : simulation</title>
 <style>
+:root{--green:#1c8a4b;--green-dark:#146238;--green-light:#e7f5ec;--black:#131313;--gray-bg:#f3f3f3;--gray-text:#5b5b5b;--radius:14px}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#f4f8f7;color:#122426;font:14px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
-.banner{background:#0e5a52;color:#e9fbf8;font-size:11.5px;text-align:center;padding:5px 12px;font-weight:600}
-header{background:#ffffff;border-bottom:2px solid #0e7c71;padding:12px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:10px}
-.emblem{width:38px;height:38px;border-radius:10px;background:#0e7c71;color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px;flex-shrink:0}
-.brand-txt b{display:block;font-size:14px;color:#0b3e39}
-.brand-txt small{display:block;font-size:11.5px;color:#4f6b68}
-nav{display:flex;flex-wrap:wrap;gap:6px}
-nav button{font:inherit;font-size:12.5px;font-weight:600;border:1px solid #cce0dd;background:#f4f8f7;color:#0f4540;padding:6px 12px;border-radius:8px;cursor:pointer}
-nav button:hover{border-color:#0e7c71}
-nav button.active{background:#0e7c71;border-color:#0e7c71;color:#fff}
-main{max-width:920px;width:100%;margin:0 auto;padding:18px 16px;flex:1}
-.hero{background:linear-gradient(135deg,#0e7c71 0%,#0b4f4a 100%);color:#fff;border-radius:14px;padding:24px 20px;margin-bottom:16px}
-.hero h1{font-size:1.35rem;margin-bottom:6px}
-.hero p{font-size:.9rem;color:#d6f3ef;max-width:600px}
-.hero-cta{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
-.btn{font:inherit;font-size:12.5px;font-weight:700;padding:8px 14px;border-radius:8px;border:0;cursor:pointer;background:#fff;color:#0b4f4a}
-.btn-alt{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4)}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.card{background:#fff;border:1px solid #d7e5e3;border-radius:12px;padding:14px}
-.card h3{font-size:.95rem;color:#0b3e39;margin-bottom:4px}
-.card p{font-size:.84rem;color:#4a6360}
-.tag{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#e6f4f2;color:#0e6d63}
-.kpi{text-align:center}
-.kpi b{display:block;font-size:1.4rem;color:#0e7c71}
-.kpi span{font-size:12px;color:#4f6b68}
-.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-input,select,textarea{font:inherit;font-size:13px;border:1px solid #c2d6d3;border-radius:8px;padding:8px 10px;background:#fff;color:#122426}
-input[type="search"]{flex:1;min-width:180px}
-.form-stack{display:flex;flex-direction:column;gap:10px}
-.form-stack label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:#274441}
-.status{margin-top:10px;padding:10px 12px;border-radius:8px;background:#e6f7f3;border:1px solid #0e7c71;color:#0b4f4a;font-size:12.5px;font-weight:600}
-footer{background:#0b3e39;color:#cbe5e2;text-align:center;font-size:11.5px;padding:12px 16px;margin-top:16px}
-@media (max-width:720px){
-  .grid{grid-template-columns:1fr}
-  .grid-2{grid-template-columns:1fr}
-  .hero h1{font-size:1.15rem}
+body{font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--black);background:#fff;line-height:1.45}
+.sim-banner{background:#131313;color:#7ed9a4;font-size:11px;font-weight:700;text-align:center;padding:4px 10px}
+.site-header{border-bottom:1px solid #e4e4e4;padding:10px 18px}
+.header-top{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;margin-bottom:10px}
+.seal{width:42px;height:42px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:900;font-size:18px;flex-shrink:0}
+.header-top b{display:block;font-size:14px;color:var(--green-dark)}
+.header-top small{display:block;font-size:11.5px;color:var(--gray-text)}
+.main-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.nav-btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.nav-btns button{font:inherit;font-size:12.5px;font-weight:700;border:0;background:transparent;color:var(--black);padding:7px 10px;border-radius:8px;cursor:pointer}
+.nav-btns button:hover{background:var(--green-light);color:var(--green-dark)}
+.nav-btns button.active{background:var(--green);color:#fff}
+.nav-search{display:flex;gap:4px}
+.nav-search input{font:inherit;font-size:12.5px;border:1.5px solid var(--black);border-radius:8px;padding:5px 10px;width:180px}
+.breaking{display:flex;align-items:center;background:#f7f7f7;border-bottom:1px solid #e1e1e1;overflow:hidden}
+.breaking-label{background:#c62828;color:#fff;font-size:11px;font-weight:800;padding:6px 12px;text-transform:uppercase;flex-shrink:0}
+.breaking-text{padding:6px 12px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{max-width:1040px;margin:0 auto;padding:16px}
+.hero{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-bottom:18px}
+.hero-main{position:relative;background:linear-gradient(135deg,#146238,#1c8a4b);color:#fff;border:2px solid var(--black);border-radius:var(--radius);padding:24px 20px;display:flex;flex-direction:column;justify-content:space-between;min-height:190px}
+.hero-main h2{font-size:1.25rem;margin-bottom:6px}
+.hero-main p{font-size:.88rem;color:#e3f6ea}
+.hero-nav{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.hero-arrows{display:flex;gap:6px}
+.hero-arrows button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.2);color:#fff;cursor:pointer;font-weight:800}
+.dots{display:flex;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.4)}
+.dot.on{background:#fff}
+.hero-side{display:flex;flex-direction:column;gap:10px}
+.side-card{border:2px solid var(--black);border-radius:12px;padding:12px;background:#fff;cursor:pointer}
+.side-card:hover{background:var(--green-light)}
+.side-card h3{font-size:.9rem;color:var(--green-dark)}
+.side-card p{font-size:.78rem;color:var(--gray-text);margin-top:3px}
+.content-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sec-head h2{font-size:1.05rem;color:var(--black)}
+.link-btn{font:inherit;font-size:12px;font-weight:700;color:var(--green);background:none;border:0;cursor:pointer;text-decoration:underline}
+.actu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{border:2px solid var(--black);border-radius:12px;padding:12px;background:#fff}
+.card h3{font-size:.9rem;margin-bottom:4px;color:var(--black)}
+.card p{font-size:.8rem;color:var(--gray-text)}
+.tag{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--green-light);color:var(--green-dark)}
+.pres-box{border:2px solid var(--black);border-radius:12px;padding:12px;background:#fafafa}
+.pres-box ul{list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.pres-box li{padding-bottom:6px;border-bottom:1px solid #e5e5e5;font-size:.82rem;font-weight:600}
+.dossier-layout{display:grid;grid-template-columns:280px 1fr;gap:14px}
+.dossier-list{display:flex;flex-direction:column;gap:6px}
+.dossier-list button{text-align:left;font:inherit;font-size:.82rem;font-weight:700;padding:9px 11px;border:1.5px solid var(--black);border-radius:9px;background:#fff;cursor:pointer}
+.dossier-list button.active{background:var(--green);border-color:var(--green-dark);color:#fff}
+.dossier-detail ul{padding-left:18px;margin-top:8px;font-size:.84rem;display:flex;flex-direction:column;gap:4px}
+.site-footer{margin-top:20px;background:var(--gray-bg);border-top:2px solid var(--black);padding:16px 18px}
+.footer-grid{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.footer-grid h3{font-size:.9rem;margin-bottom:8px;color:var(--green-dark)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:11px;text-align:center;margin-top:6px}
+.cal-day{padding:4px 0;border-radius:5px;background:#fff;border:1px solid #ddd}
+.cal-day.hit{background:var(--green);color:#fff;font-weight:800;border-color:var(--green-dark)}
+.form-stack{display:flex;flex-direction:column;gap:8px}
+.form-stack input,.form-stack textarea{font:inherit;font-size:13px;border:1.5px solid var(--black);border-radius:8px;padding:7px 9px}
+.btn-green{background:var(--green);color:#fff;border:2px solid var(--black);border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;align-self:flex-start}
+@media (max-width:780px){
+  .hero,.content-grid,.dossier-layout,.footer-grid,.actu-grid{grid-template-columns:1fr}
+  .nav-search input{width:140px}
 }
 </style>
 </head>
 <body>
-<div class="banner">SIMULATION DE DÉMONSTRATION — Données fictives représentatives de la refonte réalisée en stage</div>
-<header>
-  <div class="brand">
-    <div class="emblem" aria-hidden="true">+</div>
-    <div class="brand-txt">
-      <b>Direction de la Santé et de la Population</b>
-      <small>Wilaya de Tizi-Ouzou — Portail vitrine (Simulation)</small>
+<div class="sim-banner">SIMULATION FIDÈLE DE LA REFONTE DSP TIZI-OUZOU — Données réglementaires &amp; d'exemple locales (sans API PHP)</div>
+<header class="site-header">
+  <div class="header-top">
+    <div class="seal" aria-hidden="true">DSP</div>
+    <div>
+      <b>Direction de la Santé et de la Population — Wilaya de Tizi-Ouzou</b>
+      <small>Portail institutionnel (HTML/CSS/JS · API PHP/JWT)</small>
     </div>
   </div>
-  <nav id="nav" aria-label="Rubriques DSP"></nav>
+  <div class="main-nav">
+    <div class="nav-btns" id="navBtns"></div>
+    <form class="nav-search" id="searchForm">
+      <input type="search" id="searchInput" placeholder="Rechercher…" aria-label="Rechercher">
+    </form>
+  </div>
 </header>
+<div class="breaking">
+  <span class="breaking-label">Breaking news</span>
+  <span class="breaking-text" id="breakingText"></span>
+</div>
 <main id="vue"></main>
-<footer>Simulation interactive — Refonte du site web de la DSP (Stage Été 2026)</footer>
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div>
+      <h3>DSP Tizi-Ouzou</h3>
+      <p style="font-size:12px;color:#444">Simulation de l'interface publique et des 18 rubriques réglementaires du secteur privé réalisées durant le stage.</p>
+    </div>
+    <div>
+      <h3>Calendrier des articles</h3>
+      <div id="calBox"></div>
+    </div>
+    <div>
+      <h3>Espace</h3>
+      <p style="font-size:12px;color:#444">API REST PHP sécurisée par JWT pour la gestion des articles, catégories, praticiens et paramètres du site.</p>
+    </div>
+  </div>
+</footer>
 
 <script>
 (() => {
   const el = (tag, attrs, ...children) => {
     const n = document.createElement(tag);
-    if (attrs) {
-      Object.entries(attrs).forEach(([k, v]) => {
-        if (v === undefined || v === null || v === false) return;
-        if (k === "className") n.className = v;
-        else if (k === "textContent") n.textContent = v;
-        else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2), v);
-        else n.setAttribute(k, String(v));
-      });
-    }
-    children.flat().forEach((c) => {
-      if (c === undefined || c === null || c === false) return;
-      n.append(typeof c === "string" ? document.createTextNode(c) : c);
+    if (attrs) Object.entries(attrs).forEach(([k, v]) => {
+      if (v === undefined || v === null || v === false) return;
+      if (k === "className") n.className = v;
+      else if (k === "textContent") n.textContent = v;
+      else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, String(v));
     });
+    children.flat().forEach((c) => { if (c !== undefined && c !== null && c !== false) n.append(typeof c === "string" ? document.createTextNode(c) : c); });
     return n;
   };
 
-  const TABS = [
+  const HERO = [
+    { titre: "Refonte du portail DSP Tizi-Ouzou", sub: "Une navigation claire vers les actualités, établissements, praticiens et dossiers réglementaires." },
+    { titre: "Dossiers d'installation — Secteur privé", sub: "Consultez les pièces à fournir par type d'établissement (cabinet médical, pharmacie, laboratoire…)." },
+    { titre: "Polycliniques 7j/7 & de garde", sub: "Accès rapide aux structures de proximité et aux informations de prévention." }
+  ];
+
+  const ACTUS = [
+    { titre: "Mise en ligne du nouveau portail", cat: "Numérique", jour: 5, desc: "Interface modernisée avec breaking news, carrousel hero et recherche globale." },
+    { titre: "Campagne de prévention estivale", cat: "Prévention", jour: 12, desc: "Sensibilisation et recommandations sanitaires publiées pour les citoyens." },
+    { titre: "Guide des dossiers privés", cat: "Réglementation", jour: 19, desc: "Centralisation des 18 rubriques réglementaires pour les professionnels de santé." },
+    { titre: "Calendrier des articles par date", cat: "Administration", jour: 24, desc: "Navigation interactive par mois et catégorie via l'API PHP." }
+  ];
+
+  const PRESENTATION = [
+    "Missions & organisation de la DSP",
+    "Établissements publics hospitaliers",
+    "Polycliniques 7j/7 et de garde",
+    "Salles de soins & secteurs sanitaires",
+    "Annuaire des praticiens"
+  ];
+
+  const DOSSIERS = [
+    {
+      title: "Cabinet Médical Consultation Simple / Spécialisée",
+      items: ["Demande d'installation précisant l'adresse du local", "Copie légalisée du diplôme de docteur en médecine", "Copie de la CNI & extrait d'acte de naissance", "Justification vis-à-vis du service national", "Acte de propriété ou contrat de location + plan détaillé"]
+    },
+    {
+      title: "Cabinet de Chirurgie Dentaire",
+      items: ["Demande d'autorisation d'installation", "Copie du diplôme de docteur en chirurgie dentaire", "Copie CNI & extrait de naissance", "Titre d'occupation du local (bail notarié ou propriété)", "Plan descriptif des locaux et conformité eau/électricité"]
+    },
+    {
+      title: "Cabinet de Sage-Femme",
+      items: ["Demande d'ouverture adressée à la DSP", "Copie du diplôme d'État de sage-femme", "Copie CNI & extrait de naissance", "Fiche technique des locaux et équipements", "Certificat médical de bonne santé"]
+    },
+    {
+      title: "Cabinet de Soins Paramédicaux",
+      items: ["Demande d'installation de cabinet paramédical", "Copie du diplôme d'État de la spécialité", "Copie de la CNI", "Contrat de location ou acte de propriété", "Plan détaillé et fiche des équipements de soins"]
+    },
+    {
+      title: "Pharmacie d'Officine",
+      items: ["Demande d'agrément d'ouverture", "Copie du diplôme de pharmacien", "Attestation d'inscription à l'Ordre des Pharmaciens", "Plan de situation et distances réglementaires", "Procès-verbal de visite de conformité"]
+    },
+    {
+      title: "Laboratoire d'Analyses de Biologie Médicale",
+      items: ["Demande d'ouverture de laboratoire", "Diplôme spécialisé en biologie médicale", "Titre d'occupation et plan conforme des locaux", "Liste des équipements d'analyse", "Pièces administratives réglementaires"]
+    }
+  ];
+
+  const NAV = [
     ["accueil", "Accueil"],
-    ["services", "Services"],
+    ["dossiers", "Dossiers (secteur privé)"],
     ["actualites", "Actualités"],
     ["contact", "Contact"]
   ];
 
-  const SERVICES = [
-    { nom: "Prévention & Vaccination", cat: "Prévention", desc: "Calendrier vaccinal, campagnes de sensibilisation et suivi épidémiologique (exemple)." },
-    { nom: "Structures de Santé", cat: "Établissements", desc: "Présentation organisée des hôpitaux, EPSP et polycliniques de la wilaya (exemple)." },
-    { nom: "Pharmacie & Médicaments", cat: "Réglementation", desc: "Orientation et informations réglementaires liées à la distribution pharmaceutique (exemple)." },
-    { nom: "Hygiène & Environnement", cat: "Prévention", desc: "Contrôles sanitaires, alertes et recommandations au public (exemple)." },
-    { nom: "Ressources Humaines", cat: "Administration", desc: "Notes de service, concours et informations destinées au personnel de santé (exemple)." },
-    { nom: "Systèmes d'Information", cat: "Support IT", desc: "Centralisation des demandes internes et suivi via le gestionnaire de tickets (exemple)." }
-  ];
+  let page = "accueil";
+  let heroIdx = 0;
+  let selectedDossier = 0;
+  let searchTerm = "";
+  let contactMsg = "";
 
-  const NEWS = [
-    { titre: "Campagne de prévention saisonnière", date: "Juin 2026 (fictif)", tag: "Prévention", desc: "Publication de guides pratiques et calendrier des journées d'information." },
-    { titre: "Modernisation du portail web", date: "Juillet 2026 (fictif)", tag: "Numérique", desc: "Nouvelle architecture claire et responsive pour faciliter l'accès à l'information." },
-    { titre: "Numérisation du suivi interne", date: "Juillet 2026 (fictif)", tag: "Support IT", desc: "Mise en place d'un outil de gestion de tickets pour accélérer le traitement des demandes." }
-  ];
+  const navBtns = document.getElementById("navBtns");
+  const vue = document.getElementById("vue");
+  const breakingText = document.getElementById("breakingText");
+  const calBox = document.getElementById("calBox");
 
-  let activeTab = "accueil";
-  let serviceQuery = "";
-  let serviceCat = "Tous";
-  let sentMsg = "";
-
-  const navEl = document.getElementById("nav");
-  const vueEl = document.getElementById("vue");
-
-  function renderNav() {
-    navEl.replaceChildren(
-      ...TABS.map(([id, label]) =>
-        el("button", {
-          type: "button",
-          className: activeTab === id ? "active" : "",
-          textContent: label,
-          onclick: () => {
-            activeTab = id;
-            sentMsg = "";
-            render();
-          }
-        })
+  function renderCalendar() {
+    const activeDays = new Set(ACTUS.map((a) => a.jour));
+    calBox.replaceChildren(
+      el("div", { style: "font-size:12px;font-weight:700", textContent: "Juillet 2026 (exemple)" }),
+      el("div", { className: "cal-grid" },
+        ...Array.from({ length: 31 }, (_, i) =>
+          el("div", { className: "cal-day" + (activeDays.has(i + 1) ? " hit" : ""), textContent: String(i + 1) })
+        )
       )
     );
+  }
+
+  function renderNav() {
+    breakingText.textContent = ACTUS.map((a) => a.titre).join("  •  ");
+    navBtns.replaceChildren(...NAV.map(([id, label]) =>
+      el("button", { type: "button", className: page === id ? "active" : "", textContent: label, onclick: () => { page = id; contactMsg = ""; render(); } })
+    ));
   }
 
   function renderAccueil() {
-    const hero = el(
-      "section",
-      { className: "hero" },
-      el("h1", { textContent: "Portail d'information sanitaire — Tizi-Ouzou" }),
-      el("p", { textContent: "Version simulée illustrant la refonte ergonomique réalisée durant mon stage : navigation simplifiée, contenu structuré et adaptation mobile." }),
-      el(
-        "div",
-        { className: "hero-cta" },
-        el("button", { type: "button", className: "btn", textContent: "Explorer les services", onclick: () => { activeTab = "services"; render(); } }),
-        el("button", { type: "button", className: "btn btn-alt", textContent: "Dernières actualités", onclick: () => { activeTab = "actualites"; render(); } })
+    const h = HERO[heroIdx];
+    const heroMain = el("div", { className: "hero-main" },
+      el("div", null, el("h2", { textContent: h.titre }), el("p", { textContent: h.sub })),
+      el("div", { className: "hero-nav" },
+        el("div", { className: "hero-arrows" },
+          el("button", { type: "button", textContent: "‹", "aria-label": "Précédent", onclick: () => { heroIdx = (heroIdx - 1 + HERO.length) % HERO.length; renderAccueil(); } }),
+          el("button", { type: "button", textContent: "›", "aria-label": "Suivant", onclick: () => { heroIdx = (heroIdx + 1) % HERO.length; renderAccueil(); } })
+        ),
+        el("div", { className: "dots" }, ...HERO.map((_, i) => el("span", { className: "dot" + (i === heroIdx ? " on" : "") })))
       )
     );
 
-    const kpis = el(
-      "div",
-      { className: "grid" },
-      el("div", { className: "card kpi" }, el("b", { textContent: String(SERVICES.length) }), el("span", { textContent: "Pôles & services présentés" })),
-      el("div", { className: "card kpi" }, el("b", { textContent: "100%" }), el("span", { textContent: "Interface responsive" })),
-      el("div", { className: "card kpi" }, el("b", { textContent: String(NEWS.length) }), el("span", { textContent: "Actualités d'exemple" }))
+    const heroSide = el("div", { className: "hero-side" },
+      el("div", { className: "side-card", onclick: () => { page = "dossiers"; render(); } },
+        el("h3", { textContent: "📋 Dossiers à fournir (18 rubriques)" }),
+        el("p", { textContent: "Consultez les pièces réglementaires pour ouvrir un établissement privé." })
+      ),
+      el("div", { className: "side-card", onclick: () => { page = "actualites"; render(); } },
+        el("h3", { textContent: "📰 Actualités & Prévention" }),
+        el("p", { textContent: "Articles classés par catégorie et calendrier mensuel." })
+      )
     );
 
-    const highlights = el(
-      "section",
-      { className: "grid-2", style: "margin-top:14px" },
-      el("div", { className: "card" }, el("h3", { textContent: "Objectif de la refonte" }), el("p", { textContent: "Rendre l'information plus lisible pour les usagers grâce à une hiérarchie visuelle claire et un accès rapide par rubrique." })),
-      el("div", { className: "card" }, el("h3", { textContent: "Lien avec le gestionnaire de tickets" }), el("p", { textContent: "Le portail public s'articule avec l'outil interne de tickets développé pendant le même stage pour fluidifier les demandes." }))
+    const q = searchTerm.trim().toLowerCase();
+    const actus = ACTUS.filter((a) => !q || a.titre.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q));
+
+    const content = el("div", { className: "content-grid" },
+      el("div", null,
+        el("div", { className: "sec-head" },
+          el("h2", { textContent: "Actualités récentes" }),
+          el("button", { type: "button", className: "link-btn", textContent: "Voir toutes les actualités", onclick: () => { page = "actualites"; render(); } })
+        ),
+        el("div", { className: "actu-grid" },
+          ...actus.map((a) => el("article", { className: "card" }, el("h3", { textContent: a.titre }), el("p", { textContent: a.desc }), el("span", { className: "tag", textContent: `${a.cat} · ${a.jour} juil.` })))
+        )
+      ),
+      el("aside", { className: "pres-box" },
+        el("div", { className: "sec-head" }, el("h2", { textContent: "Présentation" })),
+        el("ul", null, ...PRESENTATION.map((p) => el("li", { textContent: p })))
+      )
     );
 
-    vueEl.replaceChildren(hero, kpis, highlights);
+    vue.replaceChildren(el("section", { className: "hero" }, heroMain, heroSide), content);
   }
 
-  function renderServices() {
-    const cats = ["Tous", ...new Set(SERVICES.map((s) => s.cat))];
-    const q = serviceQuery.trim().toLowerCase();
-    const list = SERVICES.filter((s) =>
-      (serviceCat === "Tous" || s.cat === serviceCat) &&
-      (!q || s.nom.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q))
-    );
+  function renderDossiers() {
+    const q = searchTerm.trim().toLowerCase();
+    const filtered = DOSSIERS.filter((d) => !q || d.title.toLowerCase().includes(q));
+    if (selectedDossier >= filtered.length) selectedDossier = 0;
+    const cur = filtered[selectedDossier];
 
-    const search = el("input", {
-      type: "search",
-      value: serviceQuery,
-      placeholder: "Rechercher un service…",
-      "aria-label": "Rechercher un service",
-      oninput: (e) => {
-        serviceQuery = e.target.value;
-        renderServicesList();
-      }
-    });
-
-    const select = el(
-      "select",
-      {
-        "aria-label": "Filtrer par catégorie",
-        onchange: (e) => {
-          serviceCat = e.target.value;
-          renderServicesList();
-        }
-      },
-      ...cats.map((c) => el("option", { value: c, textContent: c, ...(c === serviceCat ? { selected: "selected" } : {}) }))
-    );
-
-    const listBox = el("div", { className: "grid-2", id: "svcGrid" });
-
-    function renderServicesList() {
-      const ql = serviceQuery.trim().toLowerCase();
-      const filtered = SERVICES.filter((s) =>
-        (serviceCat === "Tous" || s.cat === serviceCat) &&
-        (!ql || s.nom.toLowerCase().includes(ql) || s.desc.toLowerCase().includes(ql))
-      );
-      if (!filtered.length) {
-        listBox.replaceChildren(el("div", { className: "card" }, el("p", { textContent: "Aucun service ne correspond à votre recherche." })));
-        return;
-      }
-      listBox.replaceChildren(
-        ...filtered.map((s) =>
-          el(
-            "article",
-            { className: "card" },
-            el("h3", { textContent: s.nom }),
-            el("p", { textContent: s.desc }),
-            el("span", { className: "tag", textContent: s.cat })
-          )
-        )
-      );
-    }
-
-    vueEl.replaceChildren(el("div", { className: "toolbar" }, search, select), listBox);
-    renderServicesList();
+    vue.replaceChildren(el("div", { className: "dossier-layout" },
+      el("div", { className: "dossier-list" },
+        ...filtered.map((d, i) => el("button", { type: "button", className: i === selectedDossier ? "active" : "", textContent: d.title, onclick: () => { selectedDossier = i; renderDossiers(); } }))
+      ),
+      el("div", { className: "card dossier-detail" },
+        cur
+          ? el("div", null,
+              el("h3", { textContent: cur.title }),
+              el("p", { style: "margin-top:6px;font-weight:700;color:#146238", textContent: "Extrait des pièces à fournir (source data.js) :" }),
+              el("ul", null, ...cur.items.map((it) => el("li", { textContent: it })))
+            )
+          : el("p", { textContent: "Aucune rubrique trouvée." })
+      )
+    ));
   }
 
   function renderActualites() {
-    vueEl.replaceChildren(
-      el(
-        "div",
-        { className: "grid" },
-        ...NEWS.map((n) =>
-          el(
-            "article",
-            { className: "card" },
-            el("h3", { textContent: n.titre }),
-            el("p", { textContent: n.desc }),
-            el("span", { className: "tag", textContent: `${n.tag} · ${n.date}` })
-          )
-        )
-      )
-    );
+    const q = searchTerm.trim().toLowerCase();
+    const list = ACTUS.filter((a) => !q || a.titre.toLowerCase().includes(q) || a.cat.toLowerCase().includes(q));
+    vue.replaceChildren(el("div", { className: "actu-grid" },
+      ...list.map((a) => el("article", { className: "card" }, el("h3", { textContent: a.titre }), el("p", { textContent: a.desc }), el("span", { className: "tag", textContent: `${a.cat} · ${a.jour} juillet 2026` })))
+    ));
   }
 
   function renderContact() {
-    const form = el(
-      "form",
-      {
-        className: "card form-stack",
-        onsubmit: (e) => {
-          e.preventDefault();
-          const nom = form.elements.nom.value.trim();
-          const objet = form.elements.objet.value.trim();
-          if (!nom || !objet) return;
-          sentMsg = `Demande simulée enregistrée pour « ${nom} » — Objet : ${objet} (aucun envoi réel).`;
-          form.reset();
-          renderContact();
-        }
-      },
-      el("h3", { textContent: "Formulaire de contact (simulé)" }),
-      el("label", null, "Nom complet", el("input", { type: "text", name: "nom", required: "required", placeholder: "Votre nom" })),
-      el("label", null, "Objet", el("input", { type: "text", name: "objet", required: "required", placeholder: "Demande d'information" })),
-      el("label", null, "Message", el("textarea", { name: "msg", rows: "3", placeholder: "Écrivez votre message de démonstration…" })),
-      el("button", { type: "submit", className: "btn", style: "background:#0e7c71;color:#fff;align-self:flex-start", textContent: "Envoyer la demande" }),
-      sentMsg ? el("div", { className: "status", role: "status", textContent: sentMsg }) : null
+    const form = el("form", {
+      className: "card form-stack",
+      onsubmit: (e) => {
+        e.preventDefault();
+        contactMsg = "Message simulé enregistré (aucun envoi réel dans cette démo).";
+        form.reset();
+        renderContact();
+      }
+    },
+      el("h3", { textContent: "Contactez-nous (formulaire simulé)" }),
+      el("input", { type: "text", required: "required", placeholder: "Nom complet" }),
+      el("input", { type: "text", required: "required", placeholder: "Objet" }),
+      el("textarea", { rows: "3", required: "required", placeholder: "Votre message…" }),
+      el("button", { type: "submit", className: "btn-green", textContent: "Envoyer" }),
+      contactMsg ? el("span", { className: "tag", textContent: contactMsg }) : null
     );
-
-    vueEl.replaceChildren(form);
+    vue.replaceChildren(form);
   }
 
   function render() {
     renderNav();
-    if (activeTab === "accueil") renderAccueil();
-    else if (activeTab === "services") renderServices();
-    else if (activeTab === "actualites") renderActualites();
+    if (page === "accueil") renderAccueil();
+    else if (page === "dossiers") renderDossiers();
+    else if (page === "actualites") renderActualites();
     else renderContact();
   }
 
+  document.getElementById("searchForm").addEventListener("submit", (e) => e.preventDefault());
+  document.getElementById("searchInput").addEventListener("input", (e) => { searchTerm = e.target.value; render(); });
+
+  renderCalendar();
   render();
 })();
 </script>

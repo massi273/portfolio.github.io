@@ -1,24 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <projet id="site-dsp">
   <titre>Site web de la DSP — Tizi-Ouzou</titre>
-  <sousTitre>Refonte du site vitrine de la Direction de la Santé et de la Population</sousTitre>
+  <sousTitre>Refonte du portail web institutionnel et espace d'administration (HTML/CSS/JS, PHP)</sousTitre>
   <type>web</type>
   <date>Été 2026</date>
-  <role>Stage — Concepteur &amp; développeur web (Front-end &amp; Back-end)</role>
-  <statut>Réalisé en stage — Simulation intégrée</statut>
-  <description>Refonte complète du site web vitrine de la Direction de la Santé et de la Population (DSP) de Tizi-Ouzou réalisée durant mon stage. L'objectif était de moderniser l'interface, clarifier l'accès aux informations publiques et structurer la présentation des services et établissements de santé.</description>
-  <objectif>Améliorer l'accessibilité, la lisibilité et l'organisation des informations destinées aux citoyens et aux professionnels de santé.</objectif>
+  <role>Stage — Concepteur &amp; développeur Full-Stack (Front-end &amp; API PHP)</role>
+  <statut>Réalisé en stage — Simulation fidèle intégrée</statut>
+  <description>Refonte complète du portail web de la Direction de la Santé et de la Population (DSP) de la Wilaya de Tizi-Ouzou. Le site regroupe l'accueil dynamique (breaking news, hero carrousel, actualités récentes, présentation), les guides de constitution des dossiers du secteur privé (18 rubriques réglementaires), les établissements/polycliniques de garde, les praticiens, un calendrier des articles par date et un back-office admin complet.</description>
+  <objectif>Offrir aux citoyens et aux professionnels de santé un portail institutionnel moderne, responsive, recherchable et facile à administrer via une API PHP sécurisée (JWT).</objectif>
   <demo>demos/site-dsp/index.html</demo>
   <tags>
-    <tag>HTML</tag>
-    <tag>CSS</tag>
+    <tag>HTML5 / CSS3</tag>
     <tag>JavaScript</tag>
+    <tag>PHP (API REST)</tag>
+    <tag>JWT</tag>
     <tag>Stage DSP</tag>
   </tags>
   <fonctionnalites>
-    <item>Refonte ergonomique et responsive du site vitrine institutionnel</item>
-    <item>Navigation claire par rubriques : Accueil, Services, Actualités, Contact</item>
-    <item>Recherche et filtrage rapide des services et structures présentés</item>
-    <item>Développement front-end et intégration avec le back-end et la base de données</item>
+    <item>Accueil institutionnel : bandeau Breaking news, carrousel Hero, actualités récentes et encart Présentation</item>
+    <item>Dossiers d'installation (secteur privé) : recherche dans les rubriques réglementaires (cabinet médical, dentaire, pharmacie, labo…)</item>
+    <item>Établissements, polycliniques 7j/7 et de garde, salles de soins et annuaire des praticiens</item>
+    <item>Calendrier interactif des articles par date, filtrage par catégories et recherche globale</item>
+    <item>Espace d'administration sécurisé (JWT) : gestion des articles, catégories, praticiens et paramètres du site</item>
   </fonctionnalites>
 </projet>

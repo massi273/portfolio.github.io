@@ -30,25 +30,25 @@
     <titre>Site web de la DSP — Tizi-Ouzou</titre>
     <type>web</type>
     <date>Été 2026</date>
-    <resume>Refonte du site web vitrine de la Direction de la Santé et de la Population (DSP) de Tizi-Ouzou réalisée en stage.</resume>
+    <resume>Refonte du portail institutionnel (Breaking news, hero carrousel, dossiers réglementaires, calendrier) avec API PHP/JWT.</resume>
     <fichier>data/projets/site-dsp.xml</fichier>
     <tags>
-      <tag>HTML</tag>
-      <tag>CSS</tag>
+      <tag>HTML/CSS</tag>
       <tag>JavaScript</tag>
-      <tag>Stage DSP</tag>
+      <tag>PHP</tag>
+      <tag>JWT</tag>
     </tags>
   </projet>
   <projet id="gestion-tickets-dsp">
     <titre>Gestionnaire de tickets — DSP</titre>
-    <type>web</type>
+    <type>desktop</type>
     <date>Été 2026</date>
-    <resume>Système de gestion de tickets (frontend, backend et base de données) développé en stage à la DSP de Tizi-Ouzou.</resume>
+    <resume>File d'attente &amp; appel de guichet (Flutter multi-fenêtre, API PHP, MySQL) : accueil, bureau, écran TV et admin.</resume>
     <fichier>data/projets/gestion-tickets-dsp.xml</fichier>
     <tags>
-      <tag>Front-end</tag>
-      <tag>Back-end</tag>
-      <tag>Base de données</tag>
+      <tag>Flutter / Dart</tag>
+      <tag>PHP</tag>
+      <tag>MySQL</tag>
       <tag>Stage DSP</tag>
     </tags>
   </projet>
@@ -97,13 +97,13 @@
     <titre>Snake Online — Jeu web multijoueur</titre>
     <type>web</type>
     <date>11/2026</date>
-    <resume>Développement d'un jeu web Snake multijoueur en ligne avec simulation jouable intégrée.</resume>
+    <resume>Jeu multijoueur temps réel (Node.js, Express 5, Socket.io, Canvas 40×28) : chambres, codes 6 car., manches 1:30 et classement.</resume>
     <fichier>data/projets/snake-online.xml</fichier>
     <tags>
-      <tag>HTML</tag>
-      <tag>CSS</tag>
+      <tag>Node.js</tag>
+      <tag>Socket.io</tag>
+      <tag>Canvas</tag>
       <tag>JavaScript</tag>
-      <tag>Multijoueur</tag>
     </tags>
   </projet>
   <projet id="sockets-ipc">

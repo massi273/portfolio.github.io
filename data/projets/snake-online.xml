@@ -1,24 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <projet id="snake-online">
   <titre>Snake Online — Jeu web multijoueur</titre>
-  <sousTitre>Développement d'un jeu Snake multijoueur en ligne</sousTitre>
+  <sousTitre>Serveur Node.js / Socket.io avec chambres privées, compte à rebours et classement</sousTitre>
   <type>web</type>
   <date>Novembre 2026</date>
-  <role>Développement Web</role>
-  <statut>Terminé — Simulation jouable intégrée</statut>
-  <description>Développement d'un jeu web multijoueur Snake en ligne. Le projet revisite le classique Snake avec des affrontements en temps réel entre joueurs, un suivi des scores et une prise en main rapide depuis le navigateur.</description>
-  <objectif>Concevoir une expérience de jeu fluide et réactive dans le navigateur, permettant d'affronter d'autres joueurs en temps réel.</objectif>
+  <role>Développement Full-Stack (Node.js, Express, Socket.io &amp; Canvas)</role>
+  <statut>Terminé — Simulation locale fidèle intégrée</statut>
+  <description>Jeu web Snake multijoueur en temps réel architecturé autour d'un serveur Node.js / Express et Socket.io. Les joueurs peuvent créer ou rejoindre une chambre via un code d'invitation à 6 caractères, s'affronter jusqu'à 8 sur une grille de 40×28 durant des manches de 1 min 30 avec 2 respawns max et un classement en direct.</description>
+  <objectif>Concevoir un serveur temps réel autoritaire synchronisant les mouvements, collisions, pommes, comptes à rebours et salles privées ou publiques avec un rendu fluide sur HTML5 Canvas (clavier et tactile).</objectif>
   <demo>demos/snake-online/index.html</demo>
   <tags>
-    <tag>HTML</tag>
-    <tag>CSS</tag>
+    <tag>Node.js</tag>
+    <tag>Express 5</tag>
+    <tag>Socket.io</tag>
+    <tag>HTML5 Canvas</tag>
     <tag>JavaScript</tag>
-    <tag>Multijoueur</tag>
   </tags>
   <fonctionnalites>
-    <item>Arène de jeu fluide jouable au clavier (Flèches / ZQSD) et au tactile</item>
-    <item>Affrontement multijoueur avec score en direct et détection de collisions</item>
-    <item>Simulation intégrée : mode vs Bot IA simulé ou mode 2 joueurs en local</item>
-    <item>Redémarrage instantané et affichage du gagnant en fin de partie</item>
+    <item>Lobby complet : pseudo, partie rapide, création de chambre privée et code d'invitation à 6 caractères</item>
+    <item>Grille serveur 40×28, jusqu'à 8 joueurs, 5 pommes simultanées (+10 pts) et spawn sécurisé loin des bordures</item>
+    <item>Phase d'échauffement, compte à rebours de 5 secondes et manches chronométrées de 1:30</item>
+    <item>Jusqu'à 2 respawns par joueur et par partie avec conservation du score et classement temps réel</item>
+    <item>Contrôles clavier (Flèches ou ZQSD) et D-pad tactile responsive pour mobile</item>
   </fonctionnalites>
 </projet>

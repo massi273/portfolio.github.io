@@ -1,24 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <projet id="gestion-tickets-dsp">
   <titre>Gestionnaire de tickets — DSP</titre>
-  <sousTitre>Système de gestion et de suivi des demandes internes</sousTitre>
-  <type>web</type>
+  <sousTitre>Système de file d'attente et d'appel de guichet (Flutter Desktop, PHP, MySQL)</sousTitre>
+  <type>desktop</type>
   <date>Été 2026</date>
-  <role>Stage — Conception, Front-end, Back-end &amp; Base de données</role>
-  <statut>Réalisé en stage — Simulation intégrée</statut>
-  <description>Conception et développement d'une application de gestion de tickets réalisée lors de mon stage à la Direction de la Santé et de la Population (DSP) de Tizi-Ouzou. Le système permet de centraliser les demandes, suivre leur état d'avancement et améliorer le traitement des informations.</description>
-  <objectif>Remplacer le suivi dispersé des demandes par une interface unifiée avec base de données, statuts clairs et priorités.</objectif>
+  <role>Stage — Application Flutter multi-fenêtre, API PHP &amp; base MySQL</role>
+  <statut>Version livrable réalisée — Simulation interactive intégrée</statut>
+  <description>Application desktop de gestion de file d'attente et de tickets de guichet développée en stage pour la Direction de la Santé et de la Population (DSP) de Tizi-Ouzou. Composée d'un frontend Flutter/Dart multi-fenêtre, d'une API REST PHP sécurisée par tokens et d'une base MySQL (tickets, bureaux, appels, historique_tickets, reorientations_display, utilisateurs).</description>
+  <objectif>Fluidifier l'accueil et l'orientation du public entre les différents bureaux grâce à la création/impression de tickets, l'appel au guichet avec alerte sonore et un écran TV de salle d'attente en temps réel.</objectif>
   <demo>demos/gestion-tickets-dsp/index.html</demo>
   <tags>
-    <tag>Front-end</tag>
-    <tag>Back-end</tag>
-    <tag>Base de données</tag>
+    <tag>Flutter / Dart</tag>
+    <tag>PHP</tag>
+    <tag>MySQL</tag>
+    <tag>PDF / Impression</tag>
     <tag>Stage DSP</tag>
   </tags>
   <fonctionnalites>
-    <item>Création de tickets avec objet, service concerné, priorité et description</item>
-    <item>Suivi des statuts : Ouvert, En cours et Résolu</item>
-    <item>Tableau de bord avec compteurs dynamiques et filtres multicritères</item>
-    <item>Conception et intégration de la base de données pour la traçabilité des demandes</item>
+    <item>Espace Agent d'accueil : création de tickets nominatifs par bureau avec code auto (ex. DSP-001) et aperçu ticket imprimable</item>
+    <item>Espace Agent de bureau : appel du ticket suivant, clôture, annulation et réorientation vers un autre bureau</item>
+    <item>Écran TV temps réel : ticket appelé avec animation flash verte, file d'attente, derniers appels et alertes de réorientation</item>
+    <item>Panneau Admin : indicateurs en direct (en attente, en cours, terminés, annulés), gestion des bureaux et historique complet</item>
+    <item>Authentification par rôles (admin, accueil, bureau) et expiration automatique des tokens en base MySQL</item>
   </fonctionnalites>
 </projet>

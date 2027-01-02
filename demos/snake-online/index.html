@@ -4,346 +4,510 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none';">
-<title>Snake Online : simulation</title>
+<title>Snake Multiplayer : simulation</title>
 <style>
+:root{--bg:#0d1019;--bg-glow:#1a2340;--panel:#1b2234;--panel-border:#2e3a54;--canvas-bg:#141a28;--accent:#55ed9b;--accent-dark:#2fc47a;--danger:#ff5252;--danger-dark:#cc3333;--secondary:#3a7bd5;--secondary-dark:#2860b0;--text:#f1f5fb;--muted:#9aa7bf;--radius:12px}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0b1215;color:#e6edf0;font:14px/1.45 system-ui,Arial,sans-serif;padding:12px;min-height:100vh}
-.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
-header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-h1{font-size:1.05rem;display:flex;align-items:center;gap:8px}
-.badge{font-size:.68rem;border:1px solid #28c2bc;border-radius:99px;padding:1px 8px;color:#28c2bc;text-transform:uppercase;letter-spacing:.05em}
-.room{font:12px ui-monospace,Consolas,monospace;color:#8ea0a8}
-.hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.stat{background:#121e24;border:1px solid #233640;border-radius:8px;padding:7px 10px;text-align:center}
-.stat small{display:block;font-size:.7rem;color:#8ea0a8}
-.stat b{font-size:1rem}
-.p1{color:#28c2bc}
-.p2{color:#ffb870}
-.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-button{font:inherit;font-size:.82rem;font-weight:600;color:#e6edf0;background:#15232a;border:1px solid #2b424d;border-radius:6px;padding:5px 12px;cursor:pointer}
-button:hover{border-color:#28c2bc}
-button.active{background:#28c2bc;border-color:#28c2bc;color:#0b1215}
-.stage{position:relative;width:100%;max-width:520px;margin:0 auto;aspect-ratio:1/1;background:#080e11;border:2px solid #233640;border-radius:10px;overflow:hidden}
-canvas{display:block;width:100%;height:100%}
-.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(8,14,17,.82);text-align:center;padding:16px}
+body{min-height:100vh;background:radial-gradient(circle at 50% 0%,var(--bg-glow),transparent 60%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+.sim-bar{background:#121b2d;border-bottom:1px solid var(--panel-border);text-align:center;font-size:11px;font-weight:700;color:var(--accent);padding:4px 10px}
+.screen{display:none;justify-content:center;padding:18px 12px 32px}
+.screen.active{display:flex}
+.lobby-container{width:min(100%,640px);display:flex;flex-direction:column;align-items:center;gap:14px}
+h1{font-size:clamp(1.4rem,4.5vw,2rem);letter-spacing:.03em;color:var(--accent);text-shadow:0 0 18px rgb(85 237 155 / .4);text-align:center}
+.subtitle{color:var(--muted);font-size:.9rem;text-align:center}
+.lobby-form,.lobby-actions{width:100%;max-width:360px;display:flex;flex-direction:column;gap:8px}
+.box{width:100%;background:var(--panel);border:1px solid var(--panel-border);border-radius:var(--radius);padding:14px 16px}
+.box h2{font-size:.95rem;color:var(--accent);margin-bottom:10px;text-align:center}
+.code-join-row{display:flex;gap:8px}
+.code-join-row input{flex:1;text-transform:uppercase;letter-spacing:.15em;font-weight:700}
+.code-join-row button{width:auto;flex:0 0 auto;padding:10px 16px}
+.room-card{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:rgb(255 255 255 / .04);border:1px solid var(--panel-border);border-radius:8px;padding:10px 12px}
+.room-id{font-weight:700;font-size:.9rem;letter-spacing:.05em}
+.room-meta{font-size:.78rem;color:var(--muted)}
+.phase-waiting{color:#ffe066}
+.phase-playing{color:var(--accent)}
+input,button{padding:10px 14px;border:0;border-radius:10px;font:inherit;font-size:14px}
+input{width:100%;background:#243049;color:var(--text);text-align:center;border:2px solid transparent}
+input::placeholder{color:var(--muted)}
+input:focus{outline:none;border-color:var(--accent)}
+button{background:var(--accent);color:#0b1f14;font-weight:700;cursor:pointer;box-shadow:0 3px 0 var(--accent-dark);width:100%}
+button:hover{background:#6bf5ab}
+button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+button.secondary{background:var(--secondary);color:#fff;box-shadow:0 3px 0 var(--secondary-dark)}
+button.danger{background:var(--danger);color:#fff;box-shadow:0 3px 0 var(--danger-dark)}
+.btn-sm{padding:6px 12px;font-size:.8rem;border-radius:8px;width:auto;flex:0 0 auto}
+.container{width:min(100%,820px);display:flex;flex-direction:column;gap:10px}
+.topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;background:var(--panel);border:1px solid var(--panel-border);border-radius:var(--radius);font-size:.82rem;font-weight:600;font-variant-numeric:tabular-nums}
+.topbar > div{flex:1 1 auto;white-space:nowrap}
+.canvas-wrap{position:relative;width:100%;max-width:760px;margin:0 auto}
+canvas{display:block;width:100%;height:auto;background:var(--canvas-bg);border:2px solid var(--panel-border);border-radius:var(--radius);box-shadow:0 0 0 1px rgb(85 237 155 / .08);touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:18px;background:rgb(5 8 15 / .82);border-radius:var(--radius);text-align:center}
 .overlay[hidden]{display:none!important}
-.overlay h2{font-size:1.15rem}
-.overlay p{font-size:.84rem;color:#9eb0b8;max-width:300px}
-.pad{display:none;grid-template-columns:repeat(3,48px);gap:6px;justify-content:center;margin-top:2px}
-.pad button{height:44px;padding:0;font-size:1rem}
-.aide{text-align:center;font-size:.76rem;color:#8ea0a8}
-@media (max-width:600px){
-  .pad{display:grid}
-  .hud{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-@media (pointer:coarse){
-  .pad{display:grid}
+.overlay h2{font-size:1.4rem;color:var(--accent);text-shadow:0 0 18px rgb(85 237 155 / .5)}
+.big-count{font-size:4.5rem;font-weight:900;line-height:1;color:var(--accent)}
+.overlay p{font-size:.9rem;color:var(--muted)}
+.ov-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.status-msg{padding:8px 12px;background:var(--panel);border:1px solid var(--panel-border);border-radius:var(--radius);text-align:center;font-size:.82rem;color:var(--muted)}
+.bottom-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.leaderboard{padding:12px 14px;background:var(--panel);border:1px solid var(--panel-border);border-radius:var(--radius)}
+.leaderboard h3{text-align:center;color:var(--accent);font-size:.92rem;margin-bottom:8px}
+.leaderboard ol{padding-left:1.5em;font-size:.82rem}
+.leaderboard li{padding:3px 6px;border-radius:5px;font-variant-numeric:tabular-nums}
+.leaderboard li:first-child{color:#ffd76a;font-weight:700}
+.dpad-box{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;background:var(--panel);border:1px solid var(--panel-border);border-radius:var(--radius)}
+.dpad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,42px);gap:6px}
+.dpad button{padding:0;font-size:1.1rem;background:#1b2336;color:#fff;border:1px solid var(--panel-border);box-shadow:none;border-radius:10px}
+.dpad button:active{background:var(--accent);color:#0b111c}
+.dpad-center{width:14px;height:14px;border-radius:50%;background:var(--panel-border);margin:auto;opacity:.5}
+.hint{font-size:.76rem;color:var(--muted);text-align:center}
+.toast{font-size:.8rem;color:var(--accent);font-weight:700;text-align:center;min-height:18px}
+@media (max-width:640px){
+  .bottom-row{grid-template-columns:1fr}
+  .topbar{font-size:.76rem}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>Snake Online <span class="badge">Simulation</span></h1>
-    <span class="room" id="roomInfo">Salon #SNK-204 · 2/2 joueurs</span>
-  </header>
+<div class="sim-bar">SIMULATION LOCALE DU SERVEUR NODE.JS / SOCKET.IO — Grille 40×28 · 8 joueurs max · 1:30 · 2 respawns</div>
 
-  <div class="hud">
-    <div class="stat"><small class="p1">Joueur 1 (Vous)</small><b class="p1" id="score1">0</b></div>
-    <div class="stat"><small>Mode</small><b id="modeLabel">vs Bot</b></div>
-    <div class="stat"><small class="p2" id="p2Label">Joueur 2 (Bot)</small><b class="p2" id="score2">0</b></div>
-  </div>
+<div id="screen-lobby" class="screen active">
+  <main class="lobby-container">
+    <h1>🐍 Snake Multiplayer</h1>
+    <p class="subtitle">Rejoins une chambre ou crée la tienne (adversaires simulés localement).</p>
 
-  <div class="controls">
-    <button type="button" id="btnStart" class="active">▶ Jouer</button>
-    <button type="button" id="btnPause">Pause</button>
-    <button type="button" id="btnMode">Mode : vs Bot IA</button>
-    <button type="button" id="btnReset">Réinitialiser</button>
-  </div>
-
-  <div class="stage">
-    <canvas id="board" width="480" height="480" aria-label="Plateau de jeu Snake Online"></canvas>
-    <div class="overlay" id="overlay">
-      <h2 id="ovTitle">Prêt à jouer ?</h2>
-      <p id="ovDesc">Mangez les pommes rouges et évitez les murs et le serpent adverse. Flèches pour J1.</p>
-      <button type="button" id="ovPlay" class="active">Lancer la partie</button>
+    <div class="lobby-form">
+      <input id="username" placeholder="Ton pseudo" maxlength="16" autocomplete="off">
     </div>
-  </div>
 
-  <div class="pad" aria-label="Contrôles tactiles">
-    <span></span><button type="button" data-dir="0,-1" aria-label="Haut">▲</button><span></span>
-    <button type="button" data-dir="-1,0" aria-label="Gauche">◀</button>
-    <button type="button" data-dir="0,1" aria-label="Bas">▼</button>
-    <button type="button" data-dir="1,0" aria-label="Droite">▶</button>
-  </div>
+    <div class="lobby-actions">
+      <button type="button" id="btn-quick-join">⚡ Rejoindre rapidement</button>
+      <button type="button" id="btn-create-room" class="secondary">➕ Créer une chambre privée</button>
+    </div>
 
-  <p class="aide" id="aide">J1 : Flèches (ou tactile) · J2 local : ZQSD / WASD · Espace : Pause</p>
+    <div class="box">
+      <h2>🔑 Rejoindre par code</h2>
+      <div class="code-join-row">
+        <input id="code-input" placeholder="Ex : AB3K7Z" maxlength="6" autocomplete="off" spellcheck="false">
+        <button type="button" id="btn-code-join">Rejoindre</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>🏠 Chambres disponibles</h2>
+      <div id="rooms-list"></div>
+    </div>
+    <div id="lobby-toast" class="toast" role="status"></div>
+  </main>
+</div>
+
+<div id="screen-game" class="screen">
+  <main class="container">
+    <div class="topbar">
+      <div>🏠 <span id="roomLabel">—</span></div>
+      <div>🔑 <strong id="topbar-code">—</strong></div>
+      <div>👥 <span id="playerCount">0</span> / 8</div>
+      <div>⭐ <span id="score">0</span></div>
+      <div>⏳ <span id="timerLabel">Échauffement</span></div>
+      <button type="button" id="btn-start" class="btn-sm">🚀 Lancer</button>
+      <button type="button" id="btn-add-bot" class="btn-sm secondary">+ Bot</button>
+      <button type="button" id="btn-leave" class="btn-sm danger">← Quitter</button>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="game" width="800" height="560" aria-label="Plateau Snake Multiplayer 40 par 28"></canvas>
+      <div id="overlay" class="overlay" hidden>
+        <h2 id="ovTitle"></h2>
+        <div id="ovCount" class="big-count" hidden></div>
+        <p id="ovBody"></p>
+        <div id="ovActions" class="ov-actions"></div>
+      </div>
+    </div>
+
+    <p id="status-msg" class="status-msg">Phase d'échauffement : teste tes déplacements puis clique sur Lancer (compte à rebours 5s).</p>
+
+    <div class="bottom-row">
+      <div class="leaderboard">
+        <h3>🏆 Classement</h3>
+        <ol id="leaderboard"></ol>
+      </div>
+      <div class="dpad-box">
+        <div class="dpad">
+          <span></span><button type="button" data-dir="up" aria-label="Haut">▲</button><span></span>
+          <button type="button" data-dir="left" aria-label="Gauche">◀</button><div class="dpad-center"></div><button type="button" data-dir="right" aria-label="Droite">▶</button>
+          <span></span><button type="button" data-dir="down" aria-label="Bas">▼</button><span></span>
+        </div>
+        <p class="hint">Clavier : Flèches ou ZQSD · Tactile : D-pad</p>
+      </div>
+    </div>
+  </main>
 </div>
 
 <script>
 (() => {
-  const GRID = 24;
-  const CELL = 20;
-  const TICK_MS = 125;
-  const canvas = document.getElementById("board");
-  const ctx = canvas.getContext("2d");
-  const score1El = document.getElementById("score1");
-  const score2El = document.getElementById("score2");
-  const modeLabelEl = document.getElementById("modeLabel");
-  const p2LabelEl = document.getElementById("p2Label");
-  const btnStart = document.getElementById("btnStart");
-  const btnPause = document.getElementById("btnPause");
-  const btnMode = document.getElementById("btnMode");
-  const btnReset = document.getElementById("btnReset");
+  const WIDTH = 40, HEIGHT = 28, CELL = 20, TICK_RATE = 120;
+  const MAX_PLAYERS = 8, GAME_DURATION = 90, FOOD_COUNT = 5, MAX_RESPAWNS = 2, COUNTDOWN_SECONDS = 5;
+  const FOOD_COLORS = ["#ff5252", "#ffb347", "#ffe066", "#7ee8a2", "#56cfe1", "#c77dff"];
+  const BOT_NAMES = ["Bot_Zaki", "Bot_Lina", "Bot_Yanis", "Bot_Sara", "Bot_Karim", "Bot_Ines", "Bot_Nadir"];
+  const DIRS = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
+  const KEY_DIR = { ArrowUp: "up", z: "up", Z: "up", ArrowDown: "down", s: "down", S: "down", ArrowLeft: "left", q: "left", Q: "left", ArrowRight: "right", d: "right", D: "right" };
+
+  const el = (tag, attrs, ...children) => {
+    const n = document.createElement(tag);
+    if (attrs) Object.entries(attrs).forEach(([k, v]) => {
+      if (v === undefined || v === null || v === false) return;
+      if (k === "className") n.className = v;
+      else if (k === "textContent") n.textContent = v;
+      else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, String(v));
+    });
+    children.flat().forEach((c) => { if (c !== undefined && c !== null && c !== false) n.append(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  };
+
+  const screenLobby = document.getElementById("screen-lobby");
+  const screenGame = document.getElementById("screen-game");
+  const usernameInput = document.getElementById("username");
+  const codeInput = document.getElementById("code-input");
+  const roomsList = document.getElementById("rooms-list");
+  const lobbyToast = document.getElementById("lobby-toast");
+  const roomLabel = document.getElementById("roomLabel");
+  const topbarCode = document.getElementById("topbar-code");
+  const playerCountEl = document.getElementById("playerCount");
+  const scoreEl = document.getElementById("score");
+  const timerLabel = document.getElementById("timerLabel");
+  const btnStart = document.getElementById("btn-start");
+  const btnAddBot = document.getElementById("btn-add-bot");
+  const statusMsg = document.getElementById("status-msg");
+  const leaderboard = document.getElementById("leaderboard");
   const overlay = document.getElementById("overlay");
   const ovTitle = document.getElementById("ovTitle");
-  const ovDesc = document.getElementById("ovDesc");
-  const ovPlay = document.getElementById("ovPlay");
+  const ovCount = document.getElementById("ovCount");
+  const ovBody = document.getElementById("ovBody");
+  const ovActions = document.getElementById("ovActions");
+  const ctx = document.getElementById("game").getContext("2d");
 
-  let mode = "bot";
-  let timer = null;
-  let running = false;
-  let paused = false;
-  let s1, s2, food;
+  const genCode = () => {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+  };
+  const samePos = (a, b) => a.x === b.x && a.y === b.y;
+  const posKey = (p) => `${p.x},${p.y}`;
+  const fmtTime = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
-  function spawnFood() {
-    const occupied = new Set([...s1.body, ...s2.body].map((p) => `${p.x},${p.y}`));
-    const free = [];
-    for (let y = 0; y < GRID; y++) {
-      for (let x = 0; x < GRID; x++) {
-        if (!occupied.has(`${x},${y}`)) free.push({ x, y });
-      }
+  const publicRooms = [
+    { code: genCode(), bots: 2, phase: "waiting" },
+    { code: genCode(), bots: 3, phase: "waiting" }
+  ];
+
+  let room = null;
+  let tickTimer = null;
+  let secTimer = null;
+
+  function renderLobby() {
+    roomsList.replaceChildren(
+      ...publicRooms.map((r) =>
+        el("div", { className: "room-card" },
+          el("div", null,
+            el("div", { className: "room-id", textContent: `Chambre #${r.code}` }),
+            el("div", { className: "room-meta" },
+              el("span", { className: "phase-waiting", textContent: "En attente" }),
+              ` · ${r.bots} bot(s) / ${MAX_PLAYERS}`
+            )
+          ),
+          el("button", { type: "button", className: "btn-sm", textContent: "Rejoindre", onclick: () => joinRoom(r.code, false, r.bots) })
+        )
+      )
+    );
+  }
+
+  function makeSnake(existing) {
+    for (let t = 0; t < 200; t++) {
+      const head = { x: 5 + Math.floor(Math.random() * (WIDTH - 16)), y: 4 + Math.floor(Math.random() * (HEIGHT - 8)) };
+      const cells = [head, { x: head.x - 1, y: head.y }, { x: head.x - 2, y: head.y }];
+      const clash = existing.some((p) => p.alive && p.body.some((seg) => cells.some((c) => samePos(seg, c))));
+      if (!clash) return cells;
     }
-    food = free.length ? free[Math.floor(Math.random() * free.length)] : { x: 12, y: 12 };
+    return [{ x: 10, y: 12 }, { x: 9, y: 12 }, { x: 8, y: 12 }];
   }
 
-  function resetState() {
-    stopLoop();
-    running = false;
-    paused = false;
-    s1 = {
-      body: [{ x: 4, y: 12 }, { x: 3, y: 12 }, { x: 2, y: 12 }],
-      dir: { x: 1, y: 0 },
-      next: { x: 1, y: 0 },
-      score: 0,
-      color: "#28c2bc",
-      head: "#7bf0eb"
-    };
-    s2 = {
-      body: [{ x: 19, y: 11 }, { x: 20, y: 11 }, { x: 21, y: 11 }],
-      dir: { x: -1, y: 0 },
-      next: { x: -1, y: 0 },
-      score: 0,
-      color: "#ffb870",
-      head: "#ffd9b0"
-    };
-    spawnFood();
-    updateHud();
+  function makePlayer(id, name, isBot, color) {
+    return { id, name, isBot, body: makeSnake(room ? room.players : []), dir: { x: 1, y: 0 }, next: { x: 1, y: 0 }, score: 0, alive: true, respawnsLeft: MAX_RESPAWNS, color };
+  }
+
+  function addFood() {
+    while (room.foods.length < FOOD_COUNT) {
+      let pos;
+      for (let i = 0; i < 200; i++) {
+        pos = { x: Math.floor(Math.random() * WIDTH), y: Math.floor(Math.random() * HEIGHT) };
+        if (!room.players.some((p) => p.alive && p.body.some((s) => samePos(s, pos))) && !room.foods.some((f) => samePos(f, pos))) break;
+      }
+      room.foods.push({ x: pos.x, y: pos.y, color: FOOD_COLORS[Math.floor(Math.random() * FOOD_COLORS.length)] });
+    }
+  }
+
+  function clearTimers() {
+    if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+    if (secTimer) { clearInterval(secTimer); secTimer = null; }
+  }
+
+  function joinRoom(code, isPrivate, botCount) {
+    clearTimers();
+    const cleanName = (usernameInput.value || "").trim().slice(0, 16) || "Joueur";
+    room = { code, isPrivate, phase: "waiting", timer: GAME_DURATION, countdown: 0, players: [], foods: [] };
+    room.players.push(makePlayer("me", cleanName, false, "#55ed9b"));
+    for (let i = 0; i < botCount; i++) {
+      room.players.push(makePlayer(`bot${i}`, BOT_NAMES[i % BOT_NAMES.length], true, `hsl(${(i * 67 + 20) % 360}, 80%, 58%)`));
+    }
+    addFood();
+    screenLobby.classList.remove("active");
+    screenGame.classList.add("active");
+    overlay.hidden = true;
+    statusMsg.textContent = "Phase d'échauffement : les morts réapparaissent tout de suite. Cliquez sur Lancer pour le compte à rebours (5s).";
+    updateUI();
     draw();
+    tickTimer = setInterval(tick, TICK_RATE);
   }
 
-  function updateHud() {
-    score1El.textContent = String(s1.score);
-    score2El.textContent = String(s2.score);
-    modeLabelEl.textContent = mode === "bot" ? "vs Bot" : "2J local";
-    p2LabelEl.textContent = mode === "bot" ? "Joueur 2 (Bot)" : "Joueur 2 (ZQSD)";
-    btnMode.textContent = mode === "bot" ? "Mode : vs Bot IA" : "Mode : 2J local";
-    btnPause.textContent = paused ? "Reprendre" : "Pause";
+  function startCountdown() {
+    if (!room || room.phase !== "waiting") return;
+    room.phase = "countdown";
+    room.countdown = COUNTDOWN_SECONDS;
+    showOverlay("La partie va commencer…", "", String(room.countdown), []);
+    updateUI();
+    secTimer = setInterval(() => {
+      room.countdown--;
+      if (room.countdown <= 0) {
+        clearInterval(secTimer); secTimer = null;
+        startMatch();
+      } else {
+        ovCount.textContent = String(room.countdown);
+      }
+    }, 1000);
   }
 
-  function showOverlay(title, desc, btnText) {
+  function startMatch() {
+    room.phase = "playing";
+    room.timer = GAME_DURATION;
+    room.foods = [];
+    room.players.forEach((p) => {
+      p.body = makeSnake([]);
+      p.dir = { x: 1, y: 0 };
+      p.next = { x: 1, y: 0 };
+      p.score = 0;
+      p.alive = true;
+      p.respawnsLeft = MAX_RESPAWNS;
+    });
+    addFood();
+    overlay.hidden = true;
+    statusMsg.textContent = "Manche en cours (1:30) : +10 pts par pomme, 2 respawns max en conservant le score.";
+    updateUI();
+    secTimer = setInterval(() => {
+      room.timer--;
+      if (room.timer <= 0) endMatch();
+      else updateUI();
+    }, 1000);
+  }
+
+  function endMatch() {
+    room.phase = "ended";
+    if (secTimer) { clearInterval(secTimer); secTimer = null; }
+    const sorted = [...room.players].sort((a, b) => b.score - a.score);
+    const winner = sorted[0];
+    showOverlay(
+      "🏁 Partie terminée !",
+      `Vainqueur : ${winner.name} (${winner.score} pts)`,
+      "",
+      [el("button", { type: "button", className: "btn-sm", textContent: "Nouvelle manche", onclick: restartToWarmup })]
+    );
+    updateUI();
+  }
+
+  function restartToWarmup() {
+    room.phase = "waiting";
+    room.timer = GAME_DURATION;
+    room.foods = [];
+    room.players.forEach((p) => {
+      p.body = makeSnake([]);
+      p.dir = { x: 1, y: 0 };
+      p.next = { x: 1, y: 0 };
+      p.score = 0;
+      p.alive = true;
+      p.respawnsLeft = MAX_RESPAWNS;
+    });
+    addFood();
+    overlay.hidden = true;
+    statusMsg.textContent = "Échauffement : cliquez sur Lancer pour démarrer une nouvelle manche.";
+    updateUI();
+  }
+
+  function showOverlay(title, body, count, actions) {
     ovTitle.textContent = title;
-    ovDesc.textContent = desc;
-    ovPlay.textContent = btnText;
+    ovBody.textContent = body;
+    ovCount.textContent = count;
+    ovCount.hidden = !count;
+    ovActions.replaceChildren(...actions);
     overlay.hidden = false;
   }
 
-  function stopLoop() {
-    if (timer) {
-      clearInterval(timer);
-      timer = null;
-    }
-  }
-
-  function startGame() {
-    resetState();
-    running = true;
-    paused = false;
-    overlay.hidden = true;
-    updateHud();
-    timer = setInterval(tick, TICK_MS);
-  }
-
-  function togglePause() {
-    if (!running) return;
-    paused = !paused;
-    updateHud();
-    if (paused) {
-      showOverlay("En pause", "Appuyez sur Reprendre ou Espace pour continuer.", "Reprendre");
-    } else {
-      overlay.hidden = true;
-    }
-  }
-
-  function setDir(snake, dx, dy) {
-    if (dx === -snake.dir.x && dy === -snake.dir.y) return;
-    snake.next = { x: dx, y: dy };
-  }
-
-  function hitsAny(pt, snakes) {
-    if (pt.x < 0 || pt.x >= GRID || pt.y < 0 || pt.y >= GRID) return true;
-    return snakes.some((s) => s.body.some((seg) => seg.x === pt.x && seg.y === pt.y));
-  }
-
-  function chooseBotDir() {
-    const dirs = [
-      { x: 1, y: 0 },
-      { x: -1, y: 0 },
-      { x: 0, y: 1 },
-      { x: 0, y: -1 }
-    ].filter((d) => !(d.x === -s2.dir.x && d.y === -s2.dir.y));
-
-    const safe = dirs.filter((d) => {
-      const nxt = { x: s2.body[0].x + d.x, y: s2.body[0].y + d.y };
-      return !hitsAny(nxt, [s1, s2]);
+  function botChoose(p) {
+    const opts = Object.values(DIRS).filter((d) => !(d.x === -p.dir.x && d.y === -p.dir.y));
+    const safe = opts.filter((d) => {
+      const h = { x: p.body[0].x + d.x, y: p.body[0].y + d.y };
+      if (h.x < 0 || h.x >= WIDTH || h.y < 0 || h.y >= HEIGHT) return false;
+      return !room.players.some((o) => o.alive && o.body.some((s) => samePos(s, h)));
     });
-
-    const pool = safe.length ? safe : dirs;
-    pool.sort((a, b) => {
-      const da = Math.abs(s2.body[0].x + a.x - food.x) + Math.abs(s2.body[0].y + a.y - food.y);
-      const db = Math.abs(s2.body[0].x + b.x - food.x) + Math.abs(s2.body[0].y + b.y - food.y);
-      return da - db;
-    });
-    s2.next = pool[0];
+    const pool = safe.length ? safe : opts;
+    if (room.foods.length) {
+      let best = pool[0], bestDist = 1e9;
+      for (const d of pool) {
+        const hx = p.body[0].x + d.x, hy = p.body[0].y + d.y;
+        const dist = Math.min(...room.foods.map((f) => Math.abs(hx - f.x) + Math.abs(hy - f.y)));
+        if (dist < bestDist) { bestDist = dist; best = d; }
+      }
+      p.next = best;
+    } else p.next = pool[0];
   }
 
   function tick() {
-    if (!running || paused) return;
-
-    if (mode === "bot") chooseBotDir();
-    s1.dir = s1.next;
-    s2.dir = s2.next;
-
-    const h1 = { x: s1.body[0].x + s1.dir.x, y: s1.body[0].y + s1.dir.y };
-    const h2 = { x: s2.body[0].x + s2.dir.x, y: s2.body[0].y + s2.dir.y };
-
-    const headToHead = h1.x === h2.x && h1.y === h2.y;
-    const dead1 = headToHead || hitsAny(h1, [s1, s2]);
-    const dead2 = headToHead || hitsAny(h2, [s1, s2]);
-
-    if (dead1 || dead2) {
-      running = false;
-      stopLoop();
-      draw();
-      if (dead1 && dead2) {
-        showOverlay("Égalité !", `Score final : ${s1.score} — ${s2.score}`, "Rejouer");
-      } else if (dead1) {
-        showOverlay(mode === "bot" ? "Le Bot gagne !" : "Joueur 2 gagne !", `Score final : ${s1.score} — ${s2.score}`, "Rejouer");
-      } else {
-        showOverlay("Joueur 1 gagne !", `Score final : ${s1.score} — ${s2.score}`, "Rejouer");
+    if (!room || (room.phase !== "waiting" && room.phase !== "playing")) return;
+    const moves = [];
+    for (const p of room.players) {
+      if (!p.alive) {
+        if (room.phase === "waiting" || (p.isBot && p.respawnsLeft > 0)) {
+          if (room.phase === "playing") p.respawnsLeft--;
+          p.body = makeSnake(room.players);
+          p.dir = { x: 1, y: 0 };
+          p.next = { x: 1, y: 0 };
+          p.alive = true;
+        }
+        continue;
       }
-      return;
+      if (p.isBot) botChoose(p);
+      p.dir = p.next;
+      const head = { x: p.body[0].x + p.dir.x, y: p.body[0].y + p.dir.y };
+      const eatIdx = room.foods.findIndex((f) => samePos(f, head));
+      moves.push({ p, head, eatIdx, dead: false });
     }
 
-    s1.body.unshift(h1);
-    s2.body.unshift(h2);
-
-    let ate = false;
-    if (h1.x === food.x && h1.y === food.y) {
-      s1.score += 1;
-      ate = true;
-    } else {
-      s1.body.pop();
-    }
-    if (h2.x === food.x && h2.y === food.y) {
-      s2.score += 1;
-      ate = true;
-    } else {
-      s2.body.pop();
+    const solid = new Set();
+    const headCount = new Map();
+    for (const m of moves) {
+      const rem = m.eatIdx >= 0 ? m.p.body : m.p.body.slice(0, -1);
+      rem.forEach((s) => solid.add(posKey(s)));
+      const k = posKey(m.head);
+      headCount.set(k, (headCount.get(k) || 0) + 1);
     }
 
-    if (ate) spawnFood();
-    updateHud();
+    for (const m of moves) {
+      const hitWall = m.head.x < 0 || m.head.x >= WIDTH || m.head.y < 0 || m.head.y >= HEIGHT;
+      if (hitWall || solid.has(posKey(m.head)) || headCount.get(posKey(m.head)) > 1) m.dead = true;
+    }
+
+    for (const m of moves) {
+      if (m.dead) {
+        m.p.alive = false;
+        if (m.p.id === "me" && room.phase === "playing") {
+          const actions = m.p.respawnsLeft > 0
+            ? [el("button", { type: "button", className: "btn-sm", textContent: `↺ Respawn (${m.p.respawnsLeft} restant${m.p.respawnsLeft > 1 ? "s" : ""})`, onclick: () => { m.p.respawnsLeft--; m.p.body = makeSnake(room.players); m.p.dir = { x: 1, y: 0 }; m.p.next = { x: 1, y: 0 }; m.p.alive = true; overlay.hidden = true; updateUI(); } })]
+            : [];
+          showOverlay("💀 Éliminé !", m.p.respawnsLeft > 0 ? `Score conservé : ${m.p.score} pts` : `Plus de respawn disponible (score : ${m.p.score} pts).`, "", actions);
+        }
+        continue;
+      }
+      m.p.body.unshift(m.head);
+      if (m.eatIdx >= 0) { m.p.score += 10; room.foods.splice(m.eatIdx, 1); }
+      else m.p.body.pop();
+    }
+
+    addFood();
+    updateUI();
     draw();
   }
 
-  function draw() {
-    ctx.fillStyle = "#080e11";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  function updateUI() {
+    if (!room) return;
+    const me = room.players.find((p) => p.id === "me");
+    roomLabel.textContent = room.isPrivate ? "Chambre privée" : "Salon public";
+    topbarCode.textContent = room.code;
+    playerCountEl.textContent = String(room.players.length);
+    scoreEl.textContent = me ? String(me.score) : "0";
+    timerLabel.textContent = room.phase === "playing" ? fmtTime(room.timer) : (room.phase === "countdown" ? `${room.countdown}s` : (room.phase === "ended" ? "Terminé" : "Échauffement"));
+    btnStart.hidden = room.phase !== "waiting";
+    btnAddBot.disabled = room.players.length >= MAX_PLAYERS;
 
-    ctx.strokeStyle = "#111c22";
-    ctx.lineWidth = 1;
-    for (let i = 1; i < GRID; i++) {
+    const sorted = [...room.players].sort((a, b) => b.score - a.score);
+    leaderboard.replaceChildren(
+      ...sorted.map((p) =>
+        el("li", { textContent: `${p.name} — ${p.score} pts ${p.alive ? "" : "💀"}` })
+      )
+    );
+  }
+
+  function draw() {
+    ctx.fillStyle = "#141a28";
+    ctx.fillRect(0, 0, WIDTH * CELL, HEIGHT * CELL);
+    ctx.strokeStyle = "#1d2638";
+    for (let x = 1; x < WIDTH; x++) { ctx.beginPath(); ctx.moveTo(x * CELL, 0); ctx.lineTo(x * CELL, HEIGHT * CELL); ctx.stroke(); }
+    for (let y = 1; y < HEIGHT; y++) { ctx.beginPath(); ctx.moveTo(0, y * CELL); ctx.lineTo(WIDTH * CELL, y * CELL); ctx.stroke(); }
+
+    for (const f of room.foods) {
+      ctx.fillStyle = f.color;
       ctx.beginPath();
-      ctx.moveTo(i * CELL, 0);
-      ctx.lineTo(i * CELL, canvas.height);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(0, i * CELL);
-      ctx.lineTo(canvas.width, i * CELL);
-      ctx.stroke();
+      ctx.arc(f.x * CELL + CELL / 2, f.y * CELL + CELL / 2, CELL * 0.36, 0, Math.PI * 2);
+      ctx.fill();
     }
 
-    ctx.fillStyle = "#ff5b6e";
-    ctx.beginPath();
-    ctx.arc(food.x * CELL + CELL / 2, food.y * CELL + CELL / 2, CELL * 0.36, 0, Math.PI * 2);
-    ctx.fill();
-
-    for (const s of [s1, s2]) {
-      s.body.forEach((seg, idx) => {
-        ctx.fillStyle = idx === 0 ? s.head : s.color;
+    for (const p of room.players) {
+      if (!p.alive) continue;
+      p.body.forEach((seg, i) => {
+        ctx.fillStyle = i === 0 ? "#ffffff" : p.color;
         ctx.fillRect(seg.x * CELL + 2, seg.y * CELL + 2, CELL - 4, CELL - 4);
       });
     }
   }
 
+  function setDir(dirName) {
+    if (!room) return;
+    const me = room.players.find((p) => p.id === "me");
+    const nd = DIRS[dirName];
+    if (!me || !me.alive || !nd) return;
+    if (nd.x === -me.dir.x && nd.y === -me.dir.y) return;
+    me.next = nd;
+  }
+
   document.addEventListener("keydown", (e) => {
-    const k = e.key.toLowerCase();
-    if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) {
-      e.preventDefault();
-    }
-    if (k === " ") {
-      if (!running) startGame();
-      else togglePause();
-      return;
-    }
-    if (k === "arrowup") setDir(s1, 0, -1);
-    else if (k === "arrowdown") setDir(s1, 0, 1);
-    else if (k === "arrowleft") setDir(s1, -1, 0);
-    else if (k === "arrowright") setDir(s1, 1, 0);
-    else if (mode === "local") {
-      if (k === "z" || k === "w") setDir(s2, 0, -1);
-      else if (k === "s") setDir(s2, 0, 1);
-      else if (k === "q" || k === "a") setDir(s2, -1, 0);
-      else if (k === "d") setDir(s2, 1, 0);
-    }
+    const dir = KEY_DIR[e.key];
+    if (dir && room) { e.preventDefault(); setDir(dir); }
+  });
+  document.querySelectorAll(".dpad button[data-dir]").forEach((b) => {
+    b.addEventListener("click", () => setDir(b.dataset.dir));
   });
 
-  document.querySelectorAll(".pad button[data-dir]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (!running) startGame();
-      const [dx, dy] = btn.dataset.dir.split(",").map(Number);
-      setDir(s1, dx, dy);
-    });
+  document.getElementById("btn-quick-join").addEventListener("click", () => joinRoom(publicRooms[0].code, false, publicRooms[0].bots));
+  document.getElementById("btn-create-room").addEventListener("click", () => joinRoom(genCode(), true, 1));
+  document.getElementById("btn-code-join").addEventListener("click", () => {
+    const c = codeInput.value.trim().toUpperCase();
+    const match = publicRooms.find((r) => r.code === c);
+    if (!match) { lobbyToast.textContent = `Code invalide : « ${c || "—"} »`; return; }
+    lobbyToast.textContent = "";
+    joinRoom(match.code, false, match.bots);
+  });
+  btnStart.addEventListener("click", startCountdown);
+  btnAddBot.addEventListener("click", () => {
+    if (!room || room.players.length >= MAX_PLAYERS) return;
+    const idx = room.players.length;
+    room.players.push(makePlayer(`bot${Date.now()}`, BOT_NAMES[idx % BOT_NAMES.length], true, `hsl(${(idx * 61 + 40) % 360}, 80%, 58%)`));
+    updateUI();
+  });
+  document.getElementById("btn-leave").addEventListener("click", () => {
+    clearTimers();
+    room = null;
+    screenGame.classList.remove("active");
+    screenLobby.classList.add("active");
+    renderLobby();
   });
 
-  btnStart.addEventListener("click", startGame);
-  ovPlay.addEventListener("click", () => {
-    if (running && paused) togglePause();
-    else startGame();
-  });
-  btnPause.addEventListener("click", togglePause);
-  btnMode.addEventListener("click", () => {
-    mode = mode === "bot" ? "local" : "bot";
-    resetState();
-    showOverlay("Mode changé", mode === "bot" ? "Affrontez le Bot IA avec les Flèches." : "J1 : Flèches · J2 : ZQSD / WASD.", "Lancer la partie");
-  });
-  btnReset.addEventListener("click", () => {
-    resetState();
-    showOverlay("Prêt à jouer ?", "Mangez les pommes rouges et évitez les murs et le serpent adverse.", "Lancer la partie");
-  });
-
-  resetState();
+  renderLobby();
 })();
 </script>
 </body>

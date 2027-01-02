@@ -6,275 +6,384 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none';">
 <title>Gestionnaire de tickets DSP : simulation</title>
 <style>
+:root{--green:#27ae60;--green-l:#7ed957;--bg:#f0f2f5;--panel:#ffffff;--dark:#0f1f26;--border:#dce3e8;--text:#132026;--muted:#5b6d75}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#f3f6f8;color:#122026;font:13.5px/1.45 system-ui,-apple-system,Segoe UI,Arial,sans-serif;min-height:100vh}
-.banner{background:#142129;color:#28c2bc;font-size:11.5px;text-align:center;padding:5px 12px;font-weight:700}
-.wrap{max-width:980px;margin:0 auto;padding:16px}
-header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
-header h1{font-size:1.15rem;color:#142129}
-header small{display:block;font-size:.78rem;color:#526670}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.kpi{background:#fff;border:1.5px solid #d5e0e5;border-radius:10px;padding:10px 12px}
-.kpi span{display:block;font-size:11.5px;color:#526670;font-weight:600}
-.kpi b{font-size:1.35rem;color:#142129}
-.kpi.open b{color:#d97706}
-.kpi.progress b{color:#2563eb}
-.kpi.done b{color:#059669}
-.layout{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start}
-.panel{background:#fff;border:1.5px solid #d5e0e5;border-radius:12px;padding:14px}
-.panel h2{font-size:.95rem;margin-bottom:10px;color:#142129}
+body{background:var(--bg);color:var(--text);font:13.5px/1.45 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;min-height:100vh}
+.sim-bar{background:var(--dark);color:var(--green-l);text-align:center;font-size:11px;font-weight:700;padding:5px 12px}
+header{background:#fff;border-bottom:2px solid var(--green);padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.brand b{display:block;font-size:15px;color:var(--dark)}
+.brand small{display:block;font-size:11.5px;color:var(--muted)}
+.role-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.role-tabs button{font:inherit;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:8px;border:1.5px solid #cbd6dc;background:#f7f9fa;color:#273b44;cursor:pointer}
+.role-tabs button.active{background:var(--green);border-color:var(--green);color:#fff}
+main{max-width:1040px;margin:0 auto;padding:16px}
+.grid-2{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start}
+.grid-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--panel);border:1.5px solid var(--border);border-radius:12px;padding:14px}
+.card h2{font-size:.96rem;margin-bottom:10px;color:var(--dark)}
+.kpi{text-align:center}
+.kpi span{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.kpi b{font-size:1.5rem}
+.kpi.wait b{color:#d97706}
+.kpi.run b{color:#1565c0}
+.kpi.done b{color:#27ae60}
+.kpi.cancel b{color:#dc2626}
 form{display:flex;flex-direction:column;gap:9px}
-label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:#354a54}
-input,select,textarea{font:inherit;font-size:13px;border:1px solid #c5d3da;border-radius:7px;padding:7px 9px;background:#fff;color:#122026}
-.btn{font:inherit;font-size:12.5px;font-weight:700;padding:8px 12px;border-radius:7px;border:0;background:#142129;color:#28c2bc;cursor:pointer}
-.btn:hover{background:#1c313d}
-.btn-sm{padding:4px 8px;font-size:11.5px;border-radius:6px;border:1px solid #cbd7dd;background:#f8fafb;color:#1f333d;cursor:pointer;font-weight:600}
-.btn-sm:hover{border-color:#142129}
-.btn-del:hover{border-color:#dc2626;color:#dc2626;background:#fef2f2}
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.filters input{flex:1;min-width:160px}
-.list{display:flex;flex-direction:column;gap:10px}
-.ticket{border:1.5px solid #dbe5ea;border-radius:10px;padding:12px;background:#fafcfd;display:flex;flex-direction:column;gap:8px}
-.t-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
-.t-title{font-weight:700;font-size:.92rem;color:#142129}
-.t-id{font:11.5px ui-monospace,Consolas,monospace;color:#5e737d}
-.t-desc{font-size:.82rem;color:#41555e}
-.t-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
-.p-ouvert{background:#fef3c7;color:#92400e}
-.p-encours{background:#dbeafe;color:#1e40af}
-.p-resolu{background:#d1fae5;color:#065f46}
-.prio-Haute,.prio-Urgente{background:#fee2e2;color:#991b1b}
-.prio-Normale{background:#e5e7eb;color:#374151}
-.prio-Basse{background:#e0f2fe;color:#075985}
-.svc{background:#eef4f6;color:#334852}
-.t-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.toast{margin-top:8px;font-size:12px;font-weight:600;color:#059669;min-height:18px}
-@media (max-width:800px){
-  .layout{grid-template-columns:1fr}
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:#2c424c}
+input,select{font:inherit;font-size:13px;border:1px solid #c3d0d6;border-radius:8px;padding:8px 10px;background:#fff;color:var(--text)}
+.btn{font:inherit;font-size:12.5px;font-weight:700;padding:8px 13px;border-radius:8px;border:0;cursor:pointer;background:var(--green);color:#fff}
+.btn:hover{filter:brightness(1.06)}
+.btn-blue{background:#1565c0;color:#fff}
+.btn-amber{background:#f59e0b;color:#1b1300}
+.btn-red{background:#e53935;color:#fff}
+.btn-ghost{background:#eef3f5;color:#1d313a;border:1px solid #cad6dc}
+.btn-row{display:flex;flex-wrap:wrap;gap:6px}
+.ticket-paper{margin-top:12px;border:2px dashed #1f2f36;border-radius:10px;padding:14px;text-align:center;background:#fffef8}
+.ticket-paper .code{font:900 28px ui-monospace,Consolas,monospace;color:var(--dark);margin:4px 0}
+.ticket-paper small{display:block;color:var(--muted);font-size:11px}
+.item{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fafcfd}
+.item + .item{margin-top:8px}
+.code-pill{font:800 12.5px ui-monospace,Consolas,monospace;padding:3px 9px;border-radius:6px;background:var(--dark);color:var(--green-l)}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px}
+.st-en_attente{background:#fef3c7;color:#92400e}
+.st-en_cours{background:#dbeafe;color:#1e40af}
+.st-termine{background:#d1fae5;color:#065f46}
+.st-annule{background:#fee2e2;color:#991b1b}
+.current-box{padding:14px;border-radius:10px;border:2px solid var(--green);background:#effaf3;margin-bottom:12px}
+.current-box .big{font:900 28px ui-monospace,Consolas,monospace;color:var(--green)}
+.tv{background:#0b141a;color:#fff;border-radius:14px;padding:16px;border:2px solid #233845}
+.tv-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid #20333f;padding-bottom:10px;margin-bottom:14px}
+.tv-clock{font:700 18px ui-monospace,Consolas,monospace;color:#7ed957}
+.tv-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+.tv-call{background:#12242e;border:3px solid #2b4757;border-radius:14px;padding:22px;text-align:center;transition:background .3s,border-color .3s}
+.tv-call.flash{background:#1e5631;border-color:#7ed957}
+.tv-call small{display:block;font-size:12px;color:#a5beca;text-transform:uppercase;letter-spacing:.08em}
+.tv-call .tv-code{font:900 clamp(2.2rem,6vw,3.8rem) ui-monospace,Consolas,monospace;color:#fff;margin:8px 0}
+.tv-call .tv-bureau{font-size:1.1rem;font-weight:700;color:#7ed957}
+.tv-reorient{margin-top:12px;padding:10px 14px;border-radius:10px;background:#fef3c7;color:#78350f;font-weight:700;text-align:center}
+.tv-side{background:#12242e;border-radius:12px;padding:12px}
+.tv-side h3{font-size:13px;color:#7ed957;margin-bottom:8px;text-transform:uppercase}
+.tv-row{display:flex;justify-content:space-between;padding:6px 8px;border-radius:6px;background:rgba(255,255,255,.05);font-size:12.5px}
+.tv-row + .tv-row{margin-top:6px}
+.toast{margin-top:8px;font-size:12px;font-weight:700;color:var(--green);min-height:18px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #e6edf0}
+.table-wrap{overflow-x:auto}
+@media (max-width:820px){
+  .grid-2,.tv-grid{grid-template-columns:1fr}
+  .grid-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 </head>
 <body>
-<div class="banner">SIMULATION INTERACTIVE — Données fictives de démonstration (aucune donnée réelle)</div>
-<div class="wrap">
-  <header>
-    <div>
-      <h1>Gestionnaire de tickets — DSP Tizi-Ouzou</h1>
-      <small>Suivi centralisé des demandes et incidents internes (Stage Été 2026)</small>
-    </div>
-    <button type="button" class="btn-sm" id="resetBtn">Réinitialiser la démo</button>
-  </header>
-
-  <section class="kpis" id="kpis" aria-label="Indicateurs"></section>
-
-  <div class="layout">
-    <section class="panel">
-      <h2>Nouveau ticket</h2>
-      <form id="ticketForm">
-        <label>Objet<input type="text" name="titre" maxlength="70" required placeholder="Ex. Problème imprimante accueil"></label>
-        <label>Service
-          <select name="service">
-            <option>Accueil</option>
-            <option>Administration</option>
-            <option>Systèmes d'Information</option>
-            <option>Ressources Humaines</option>
-            <option>Prévention</option>
-          </select>
-        </label>
-        <label>Priorité
-          <select name="priorite">
-            <option>Basse</option>
-            <option selected>Normale</option>
-            <option>Haute</option>
-            <option>Urgente</option>
-          </select>
-        </label>
-        <label>Description<textarea name="desc" rows="3" maxlength="220" required placeholder="Décrivez brièvement la demande…"></textarea></label>
-        <button type="submit" class="btn">+ Créer le ticket</button>
-      </form>
-      <div class="toast" id="toast" role="status"></div>
-    </section>
-
-    <section class="panel">
-      <h2>Tickets enregistrés</h2>
-      <div class="filters">
-        <input type="search" id="searchInput" placeholder="Rechercher un ticket…" aria-label="Rechercher un ticket">
-        <select id="statusFilter" aria-label="Filtrer par statut">
-          <option value="Tous">Tous les statuts</option>
-          <option value="Ouvert">Ouvert</option>
-          <option value="En cours">En cours</option>
-          <option value="Résolu">Résolu</option>
-        </select>
-      </div>
-      <div class="list" id="ticketList"></div>
-    </section>
+<div class="sim-bar">SIMULATION DU SYSTÈME FLUTTER / PHP / MYSQL — File d'attente DSP (données fictives synchronisées entre les 4 écrans)</div>
+<header>
+  <div class="brand">
+    <b>Gestionnaire de tickets — DSP Tizi-Ouzou</b>
+    <small>Tables MySQL simulées : bureaux · tickets · appels · historique_tickets · reorientations_display</small>
   </div>
-</div>
+  <nav class="role-tabs" id="roleTabs" aria-label="Écrans de l'application"></nav>
+</header>
+<main id="vue"></main>
 
 <script>
 (() => {
   const el = (tag, attrs, ...children) => {
     const n = document.createElement(tag);
-    if (attrs) {
-      Object.entries(attrs).forEach(([k, v]) => {
-        if (v === undefined || v === null || v === false) return;
-        if (k === "className") n.className = v;
-        else if (k === "textContent") n.textContent = v;
-        else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2), v);
-        else n.setAttribute(k, String(v));
-      });
-    }
-    children.flat().forEach((c) => {
-      if (c === undefined || c === null || c === false) return;
-      n.append(typeof c === "string" ? document.createTextNode(c) : c);
+    if (attrs) Object.entries(attrs).forEach(([k, v]) => {
+      if (v === undefined || v === null || v === false) return;
+      if (k === "className") n.className = v;
+      else if (k === "textContent") n.textContent = v;
+      else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, String(v));
     });
+    children.flat().forEach((c) => { if (c !== undefined && c !== null && c !== false) n.append(typeof c === "string" ? document.createTextNode(c) : c); });
     return n;
   };
 
-  const INITIAL = [
-    { id: 101, titre: "Accès réseau bureau 12", service: "Administration", priorite: "Haute", statut: "Ouvert", desc: "Impossible d'accéder à l'intranet interne depuis le poste du secrétariat." },
-    { id: 102, titre: "Mise à jour contenu page Prévention", service: "Prévention", priorite: "Normale", statut: "En cours", desc: "Ajout d'un nouvel article d'information sur le portail web DSP." },
-    { id: 103, titre: "Réinstallation pilote imprimante", service: "Accueil", priorite: "Basse", statut: "Résolu", desc: "Pilote mis à jour et test d'impression validé." }
+  const ROLE_TABS = [
+    ["accueil", "Agent d'accueil"],
+    ["bureau", "Agent de bureau"],
+    ["display", "Écran TV"],
+    ["admin", "Admin"]
   ];
 
-  const STATUSES = ["Ouvert", "En cours", "Résolu"];
-  const STATUS_CLASS = { "Ouvert": "p-ouvert", "En cours": "p-encours", "Résolu": "p-resolu" };
+  const STATUT_LABEL = {
+    en_attente: "En attente",
+    en_cours: "En cours",
+    termine: "Terminé",
+    annule: "Annulé"
+  };
 
-  let tickets = [];
-  let nextId = 104;
+  let bureaux = [
+    { id: 4, code: "DSP", nom: "Bureau de la DSP" },
+    { id: 3, code: "BE", nom: "Bureau essaie" }
+  ];
+  let tickets = [
+    { id: 1, code: "DSP-001", nom: "Benali", prenom: "Amine", bureauId: 4, statut: "en_attente" },
+    { id: 2, code: "DSP-002", nom: "Khelifi", prenom: "Sara", bureauId: 4, statut: "en_attente" },
+    { id: 3, code: "BE-001", nom: "Haddad", prenom: "Karim", bureauId: 3, statut: "en_attente" }
+  ];
+  let appels = [];
+  let historique = [];
+  let reorientation = null;
+  let lastCreated = null;
+  let seqByCode = { DSP: 2, BE: 1 };
+  let nextTicketId = 4;
+  let nextBureauId = 5;
+  let activeRole = "accueil";
+  let activeBureauId = 4;
+  let toastMsg = "";
+  let flashTv = false;
 
-  const kpisEl = document.getElementById("kpis");
-  const listEl = document.getElementById("ticketList");
-  const form = document.getElementById("ticketForm");
-  const searchInput = document.getElementById("searchInput");
-  const statusFilter = document.getElementById("statusFilter");
-  const toastEl = document.getElementById("toast");
+  const tabsEl = document.getElementById("roleTabs");
+  const vueEl = document.getElementById("vue");
 
-  function resetData() {
-    tickets = INITIAL.map((t) => ({ ...t }));
-    nextId = 104;
-    searchInput.value = "";
-    statusFilter.value = "Tous";
-    render();
-  }
+  const getBureau = (id) => bureaux.find((b) => b.id === id);
+  const logHist = (t, ancien, nouveau) => historique.unshift({ code: t.code, ancien, nouveau, heure: new Date().toLocaleTimeString("fr-FR") });
 
-  function flash(msg) {
-    toastEl.textContent = msg;
-    setTimeout(() => {
-      if (toastEl.textContent === msg) toastEl.textContent = "";
-    }, 2400);
-  }
-
-  function renderKpis() {
-    const total = tickets.length;
-    const open = tickets.filter((t) => t.statut === "Ouvert").length;
-    const prog = tickets.filter((t) => t.statut === "En cours").length;
-    const done = tickets.filter((t) => t.statut === "Résolu").length;
-
-    kpisEl.replaceChildren(
-      el("div", { className: "kpi" }, el("span", { textContent: "Total" }), el("b", { textContent: String(total) })),
-      el("div", { className: "kpi open" }, el("span", { textContent: "Ouverts" }), el("b", { textContent: String(open) })),
-      el("div", { className: "kpi progress" }, el("span", { textContent: "En cours" }), el("b", { textContent: String(prog) })),
-      el("div", { className: "kpi done" }, el("span", { textContent: "Résolus" }), el("b", { textContent: String(done) }))
-    );
-  }
-
-  function renderList() {
-    const q = searchInput.value.trim().toLowerCase();
-    const st = statusFilter.value;
-    const filtered = tickets.filter((t) =>
-      (st === "Tous" || t.statut === st) &&
-      (!q || t.titre.toLowerCase().includes(q) || t.service.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q))
-    );
-
-    if (!filtered.length) {
-      listEl.replaceChildren(el("div", { className: "ticket" }, el("p", { className: "t-desc", textContent: "Aucun ticket trouvé." })));
-      return;
-    }
-
-    listEl.replaceChildren(
-      ...filtered.map((t) => {
-        const statusSelect = el(
-          "select",
-          {
-            "aria-label": `Statut du ticket ${t.id}`,
-            onchange: (e) => {
-              t.statut = e.target.value;
-              render();
-              flash(`Ticket #${t.id} → ${t.statut}`);
-            }
-          },
-          ...STATUSES.map((s) => el("option", { value: s, textContent: s, ...(s === t.statut ? { selected: "selected" } : {}) }))
-        );
-
-        const delBtn = el("button", {
-          type: "button",
-          className: "btn-sm btn-del",
-          textContent: "Supprimer",
-          onclick: () => {
-            tickets = tickets.filter((x) => x.id !== t.id);
-            render();
-            flash(`Ticket #${t.id} supprimé.`);
-          }
-        });
-
-        return el(
-          "article",
-          { className: "ticket" },
-          el(
-            "div",
-            { className: "t-top" },
-            el("span", { className: "t-title", textContent: t.titre }),
-            el("span", { className: "t-id", textContent: `#TK-${t.id}` })
-          ),
-          el("p", { className: "t-desc", textContent: t.desc }),
-          el(
-            "div",
-            { className: "t-meta" },
-            el("span", { className: `pill ${STATUS_CLASS[t.statut] || "p-ouvert"}`, textContent: t.statut }),
-            el("span", { className: `pill prio-${t.priorite}`, textContent: `Priorité : ${t.priorite}` }),
-            el("span", { className: "pill svc", textContent: t.service })
-          ),
-          el("div", { className: "t-actions" }, statusSelect, delBtn)
-        );
+  function renderTabs() {
+    tabsEl.replaceChildren(...ROLE_TABS.map(([id, label]) =>
+      el("button", {
+        type: "button",
+        className: activeRole === id ? "active" : "",
+        textContent: label,
+        onclick: () => { activeRole = id; toastMsg = ""; render(); }
       })
+    ));
+  }
+
+  function renderAccueil() {
+    const form = el("form", {
+      onsubmit: (e) => {
+        e.preventDefault();
+        const nom = form.elements.nom.value.trim();
+        const prenom = form.elements.prenom.value.trim();
+        const bId = Number(form.elements.bureau.value);
+        const b = getBureau(bId);
+        if (!b) return;
+        seqByCode[b.code] = (seqByCode[b.code] || 0) + 1;
+        const code = `${b.code}-${String(seqByCode[b.code]).padStart(3, "0")}`;
+        const t = { id: nextTicketId++, code, nom: nom || "Visiteur", prenom: prenom || "", bureauId: b.id, statut: "en_attente" };
+        tickets.push(t);
+        logHist(t, "—", "en_attente");
+        lastCreated = t;
+        toastMsg = `Ticket ${code} créé et prêt à imprimer.`;
+        form.reset();
+        render();
+      }
+    },
+      el("label", null, "Nom", el("input", { name: "nom", required: "required", placeholder: "Nom du visiteur" })),
+      el("label", null, "Prénom", el("input", { name: "prenom", required: "required", placeholder: "Prénom du visiteur" })),
+      el("label", null, "Bureau de destination",
+        el("select", { name: "bureau" }, ...bureaux.map((b) => el("option", { value: String(b.id), textContent: `${b.code} — ${b.nom}` })))
+      ),
+      el("button", { type: "submit", className: "btn", textContent: "+ Générer le ticket" })
+    );
+
+    const preview = lastCreated ? el("div", { className: "ticket-paper" },
+      el("small", { textContent: "DSP TIZI-OUZOU — TICKET D'ACCUEIL (APERÇU PDF)" }),
+      el("div", { className: "code", textContent: lastCreated.code }),
+      el("div", { textContent: `${lastCreated.prenom} ${lastCreated.nom}`.trim() }),
+      el("small", { textContent: getBureau(lastCreated.bureauId)?.nom || "" })
+    ) : null;
+
+    const todayList = tickets.filter((t) => t.statut !== "annule").slice().reverse();
+
+    vueEl.replaceChildren(el("div", { className: "grid-2" },
+      el("section", { className: "card" }, el("h2", { textContent: "Création de ticket" }), form, el("div", { className: "toast", textContent: toastMsg }), preview),
+      el("section", { className: "card" },
+        el("h2", { textContent: `Tickets du jour (${todayList.length})` }),
+        ...todayList.map((t) => el("div", { className: "item" },
+          el("div", null, el("span", { className: "code-pill", textContent: t.code }), " ", `${t.prenom} ${t.nom}`.trim(), " · ", el("small", { textContent: getBureau(t.bureauId)?.nom || "" })),
+          el("span", { className: `badge st-${t.statut}`, textContent: STATUT_LABEL[t.statut] })
+        ))
+      )
+    ));
+  }
+
+  function renderBureau() {
+    if (!getBureau(activeBureauId) && bureaux.length) activeBureauId = bureaux[0].id;
+    const selectBureau = el("select", {
+      "aria-label": "Bureau actif",
+      onchange: (e) => { activeBureauId = Number(e.target.value); render(); }
+    }, ...bureaux.map((b) => el("option", { value: String(b.id), textContent: `${b.code} — ${b.nom}`, ...(b.id === activeBureauId ? { selected: "selected" } : {}) })));
+
+    const waiting = tickets.filter((t) => t.bureauId === activeBureauId && t.statut === "en_attente");
+    const current = tickets.find((t) => t.bureauId === activeBureauId && t.statut === "en_cours");
+    const otherBureaux = bureaux.filter((b) => b.id !== activeBureauId);
+
+    const callNext = () => {
+      if (current) { toastMsg = "Terminez d'abord le ticket en cours."; render(); return; }
+      const next = waiting[0];
+      if (!next) { toastMsg = "Aucun ticket en attente pour ce bureau."; render(); return; }
+      next.statut = "en_cours";
+      logHist(next, "en_attente", "en_cours");
+      appels.unshift({ code: next.code, bureau: getBureau(activeBureauId)?.nom || "", codeBureau: getBureau(activeBureauId)?.code || "", heure: new Date().toLocaleTimeString("fr-FR") });
+      flashTv = true;
+      setTimeout(() => { flashTv = false; if (activeRole === "display") render(); }, 1800);
+      toastMsg = `Appel envoyé vers l'Écran TV : ${next.code}`;
+      render();
+    };
+
+    const reorientSelect = otherBureaux.length ? el("select", { "aria-label": "Réorienter vers" }, ...otherBureaux.map((b) => el("option", { value: String(b.id), textContent: `${b.code} — ${b.nom}` }))) : null;
+
+    const currentBox = el("div", { className: "current-box" },
+      current
+        ? el("div", null,
+            el("small", { textContent: "Ticket actuellement appelé" }),
+            el("div", { className: "big", textContent: current.code }),
+            el("div", { textContent: `${current.prenom} ${current.nom}`.trim() }),
+            el("div", { className: "btn-row", style: "margin-top:10px" },
+              el("button", { type: "button", className: "btn", textContent: "✓ Terminer", onclick: () => { current.statut = "termine"; logHist(current, "en_cours", "termine"); toastMsg = `${current.code} terminé.`; render(); } }),
+              el("button", { type: "button", className: "btn btn-red", textContent: "✖ Annuler", onclick: () => { current.statut = "annule"; logHist(current, "en_cours", "annule"); toastMsg = `${current.code} annulé.`; render(); } }),
+              reorientSelect ? reorientSelect : null,
+              reorientSelect ? el("button", { type: "button", className: "btn btn-amber", textContent: "⇄ Réorienter", onclick: () => {
+                const target = getBureau(Number(reorientSelect.value));
+                const old = getBureau(activeBureauId);
+                current.bureauId = target.id;
+                current.statut = "en_attente";
+                logHist(current, `en_cours (${old.code})`, `réorienté → ${target.code}`);
+                reorientation = { code: current.code, ancien: old.nom, nouveau: target.nom };
+                toastMsg = `${current.code} réorienté vers ${target.nom}.`;
+                render();
+              } }) : null
+            )
+          )
+        : el("p", { textContent: "Aucun ticket en cours sur ce bureau." })
+    );
+
+    vueEl.replaceChildren(el("div", { className: "grid-2" },
+      el("section", { className: "card" },
+        el("h2", { textContent: "Sélection du bureau" }),
+        selectBureau,
+        el("div", { className: "btn-row", style: "margin-top:10px" },
+          el("button", { type: "button", className: "btn btn-blue", textContent: "📢 Appeler le suivant", onclick: callNext })
+        ),
+        el("div", { className: "toast", textContent: toastMsg })
+      ),
+      el("section", { className: "card" },
+        el("h2", { textContent: `Poste Agent — ${getBureau(activeBureauId)?.nom || ""}` }),
+        currentBox,
+        el("h2", { textContent: `File d'attente (${waiting.length})` }),
+        waiting.length
+          ? el("div", null, ...waiting.map((t) => el("div", { className: "item" },
+              el("div", null, el("span", { className: "code-pill", textContent: t.code }), " ", `${t.prenom} ${t.nom}`.trim()),
+              el("span", { className: "badge st-en_attente", textContent: "En attente" })
+            )))
+          : el("p", { style: "color:#5b6d75", textContent: "File vide." })
+      )
+    ));
+  }
+
+  function renderDisplay() {
+    const latest = appels[0];
+    const waiting = tickets.filter((t) => t.statut === "en_attente").slice(0, 8);
+    vueEl.replaceChildren(
+      el("div", { className: "tv" },
+        el("div", { className: "tv-top" },
+          el("b", { textContent: "ÉCRAN TV — SALLE D'ATTENTE DSP TIZI-OUZOU" }),
+          el("span", { className: "tv-clock", textContent: new Date().toLocaleTimeString("fr-FR") })
+        ),
+        el("div", { className: "tv-grid" },
+          el("div", null,
+            el("div", { className: "tv-call" + (flashTv ? " flash" : "") },
+              el("small", { textContent: "Ticket appelé" }),
+              el("div", { className: "tv-code", textContent: latest ? latest.code : "—" }),
+              el("div", { className: "tv-bureau", textContent: latest ? latest.bureau : "En attente du prochain appel" })
+            ),
+            reorientation
+              ? el("div", { className: "tv-reorient", textContent: `⇄ RÉORIENTATION : ${reorientation.code} (${reorientation.ancien} → ${reorientation.nouveau})` })
+              : null
+          ),
+          el("div", { className: "tv-side" },
+            el("h3", { textContent: "Prochains tickets" }),
+            ...(waiting.length
+              ? waiting.map((t) => el("div", { className: "tv-row" }, el("b", { textContent: t.code }), el("span", { textContent: getBureau(t.bureauId)?.code || "" })))
+              : [el("div", { className: "tv-row", textContent: "Aucun ticket en attente" })]),
+            el("h3", { style: "margin-top:14px", textContent: "Derniers appels" }),
+            ...(appels.slice(0, 4).length
+              ? appels.slice(0, 4).map((a) => el("div", { className: "tv-row" }, el("b", { textContent: a.code }), el("span", { textContent: `${a.codeBureau} · ${a.heure}` })))
+              : [el("div", { className: "tv-row", textContent: "Aucun appel" })])
+          )
+        )
+      )
+    );
+  }
+
+  function renderAdmin() {
+    const count = (s) => tickets.filter((t) => t.statut === s).length;
+    const kpis = el("div", { className: "grid-kpis" },
+      el("div", { className: "card kpi wait" }, el("span", { textContent: "En attente" }), el("b", { textContent: String(count("en_attente")) })),
+      el("div", { className: "card kpi run" }, el("span", { textContent: "En cours" }), el("b", { textContent: String(count("en_cours")) })),
+      el("div", { className: "card kpi done" }, el("span", { textContent: "Terminés" }), el("b", { textContent: String(count("termine")) })),
+      el("div", { className: "card kpi cancel" }, el("span", { textContent: "Annulés" }), el("b", { textContent: String(count("annule")) }))
+    );
+
+    const bForm = el("form", {
+      onsubmit: (e) => {
+        e.preventDefault();
+        const code = bForm.elements.code.value.trim().toUpperCase().slice(0, 4);
+        const nom = bForm.elements.nom.value.trim();
+        if (!code || !nom) return;
+        bureaux.push({ id: nextBureauId++, code, nom });
+        toastMsg = `Bureau ${code} ajouté.`;
+        render();
+      }
+    },
+      el("label", null, "Code bureau (max 4 car.)", el("input", { name: "code", maxlength: "4", required: "required", placeholder: "EX: INF" })),
+      el("label", null, "Nom du bureau", el("input", { name: "nom", required: "required", placeholder: "Nom du bureau" })),
+      el("button", { type: "submit", className: "btn", textContent: "+ Ajouter le bureau" })
+    );
+
+    const table = el("div", { className: "table-wrap" },
+      el("table", null,
+        el("thead", null, el("tr", null, el("th", { textContent: "Code" }), el("th", { textContent: "Visiteur" }), el("th", { textContent: "Bureau" }), el("th", { textContent: "Statut" }))),
+        el("tbody", null,
+          ...tickets.map((t) => el("tr", null,
+            el("td", null, el("span", { className: "code-pill", textContent: t.code })),
+            el("td", { textContent: `${t.prenom} ${t.nom}`.trim() }),
+            el("td", { textContent: getBureau(t.bureauId)?.nom || "—" }),
+            el("td", null, el("span", { className: `badge st-${t.statut}`, textContent: STATUT_LABEL[t.statut] }))
+          ))
+        )
+      )
+    );
+
+    vueEl.replaceChildren(
+      kpis,
+      el("div", { className: "grid-2" },
+        el("section", { className: "card" },
+          el("h2", { textContent: "Gestion des bureaux" }),
+          ...bureaux.map((b) => el("div", { className: "item" },
+            el("div", null, el("b", { textContent: b.code }), " — ", b.nom),
+            bureaux.length > 1 ? el("button", { type: "button", className: "btn btn-ghost", style: "padding:4px 8px;font-size:11px", textContent: "Suppr.", onclick: () => { bureaux = bureaux.filter((x) => x.id !== b.id); render(); } }) : null
+          )),
+          el("div", { style: "margin-top:12px" }, bForm),
+          el("div", { className: "toast", textContent: toastMsg })
+        ),
+        el("section", { className: "card" },
+          el("h2", { textContent: "Tous les tickets" }),
+          table,
+          el("h2", { style: "margin-top:14px", textContent: "Historique récent" }),
+          ...(historique.slice(0, 5).length
+            ? historique.slice(0, 5).map((h) => el("div", { className: "item" }, el("span", { textContent: `${h.code} : ${h.ancien} → ${h.nouveau}` }), el("small", { textContent: h.heure })))
+            : [el("p", { style: "color:#5b6d75", textContent: "Aucune action enregistrée." })])
+        )
+      )
     );
   }
 
   function render() {
-    renderKpis();
-    renderList();
+    renderTabs();
+    if (activeRole === "accueil") renderAccueil();
+    else if (activeRole === "bureau") renderBureau();
+    else if (activeRole === "display") renderDisplay();
+    else renderAdmin();
   }
 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const data = new FormData(form);
-    const titre = String(data.get("titre") || "").trim();
-    const desc = String(data.get("desc") || "").trim();
-    if (!titre || !desc) return;
-    tickets.unshift({
-      id: nextId++,
-      titre,
-      service: String(data.get("service") || "Accueil"),
-      priorite: String(data.get("priorite") || "Normale"),
-      statut: "Ouvert",
-      desc
-    });
-    form.reset();
-    render();
-    flash(`Ticket #TK-${nextId - 1} créé.`);
-  });
-
-  searchInput.addEventListener("input", renderList);
-  statusFilter.addEventListener("change", renderList);
-  document.getElementById("resetBtn").addEventListener("click", () => {
-    resetData();
-    flash("Démo réinitialisée.");
-  });
-
-  resetData();
+  render();
+  setInterval(() => { if (activeRole === "display") renderDisplay(); }, 1000);
 })();
 </script>
 </body>
